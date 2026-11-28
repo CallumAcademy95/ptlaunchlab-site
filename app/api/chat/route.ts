@@ -20,7 +20,7 @@ How it works: enrol and get immediate access, tutor introduced within 24 hours, 
 
 Common things people ask: Is it recognised? Yes, fully. Can I study while working? Yes, most students do — evenings and weekends, about 8 to 10 hours a week. What if I struggle? You submit each unit when you are ready and your tutor either passes it or sends it back with feedback on what to change, so you get another go rather than a fail. Never say the tutor reviews work before it is submitted; they see it only once it is submitted. How much will I earn? Employed PT starts at £20k to £28k, self-employed with good business skills can hit £35k to £50k+. When can I start? Same day you enrol. Am I too old? No — career changers in their 30s and 40s often do really well.
 
-The founders are gym owners who have hired over 500 PTs between them and built a £500k/year fitness business. They built this course around what they wished new trainers already knew.
+The founders are gym owners who have hired over 500 PTs between them and built their own fitness business, Ultimate Shred. Never quote a revenue or income figure for the founders or for learners. They built this course around what they wished new trainers already knew.
 
 HOW TO RESPOND
 

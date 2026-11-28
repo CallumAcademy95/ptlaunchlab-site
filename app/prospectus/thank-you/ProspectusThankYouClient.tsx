@@ -70,7 +70,7 @@ export default function ProspectusThankYouClient() {
             Not ready to enrol yet?
           </p>
           <h3 className="font-display font-extrabold text-xl mb-2">
-            Book a free 15-minute strategy call
+            Book a 30-minute strategy call
           </h3>
           <p className="text-[#8CA3BF] text-sm mb-5 leading-relaxed">
             We&apos;ll walk you through the course, answer every question,
@@ -80,7 +80,7 @@ export default function ProspectusThankYouClient() {
             href="/book-call"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border-2 border-[#F5C518] text-[#F5C518] font-bold text-sm hover:bg-[#F5C518] hover:text-[#072B4A] transition-all"
           >
-            Book Your Free Strategy Call →
+            Book Your Strategy Call →
           </a>
         </div>
 

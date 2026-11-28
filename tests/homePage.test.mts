@@ -232,7 +232,7 @@ test("videos are click-to-play: poster first, no video bytes or iframe until cli
 test("nav offers the two ways to buy: call pop-up and enrol", () => {
   const n = src("app/components/Nav.tsx");
   assert.match(n, /<CallLink/);
-  assert.match(n, /Book a free call/);
+  assert.match(n, /Book a call/);
   assert.match(n, /Enrol now/);
   assert.match(n, /source: "nav"/);
   assert.doesNotMatch(n, /Discover Your Pathway|Start Today/);
@@ -288,7 +288,7 @@ test("every Book-a-call control is an <a href=/book-call> via CallLink", () => {
   for (const f of ["app/components/cta/TwoWayCTA.tsx", "app/components/Nav.tsx", "app/components/cta/StickyCtaBar.tsx", "app/components/home/PriceBlock.tsx"]) {
     const s = src(f);
     assert.match(s, /<CallLink/, f);
-    assert.doesNotMatch(s, /<button[^>]*>\s*(Book a free call|Book a call|Not sure\?)/, `${f} still renders a call <button>`);
+    assert.doesNotMatch(s, /<button[^>]*>\s*(Book a call|Book a call|Not sure\?)/, `${f} still renders a call <button>`);
   }
 });
 

@@ -88,7 +88,7 @@ export function CallModalProvider({ children }: { children: ReactNode }) {
       document.body.style.overflow = prevOverflow;
       window.dispatchEvent(new CustomEvent("ptll:call-modal", { detail: { open: false } }));
       // The opener can unmount while the pop-up is open (the mobile nav menu
-      // closes when its "Book a free call" is pressed). Fall back to the menu
+      // closes when its "Book a call" is pressed). Fall back to the menu
       // toggle, else drop focus to the document rather than lose it silently.
       const opener = openerRef.current;
       if (opener?.isConnected) {
@@ -128,7 +128,7 @@ export function CallModalProvider({ children }: { children: ReactNode }) {
             >
               <span aria-hidden="true">&times;</span>
             </button>
-            <h2 id={titleId} className="text-white font-black text-xl pr-10">Book a free call</h2>
+            <h2 id={titleId} className="text-white font-black text-xl pr-10">Book a call</h2>
             <p className="text-soft text-sm mt-1">Tell us when suits you. We&apos;ll call you today from {CALLER_DISPLAY}.</p>
             <div className="-mx-6 -mb-6">
               <LeadForm

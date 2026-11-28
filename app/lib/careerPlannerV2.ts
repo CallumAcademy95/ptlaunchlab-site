@@ -119,7 +119,7 @@ const CONCERN: Record<Blocker, { title: string; answer: string }> = {
   confidence: { title: "Whether you'd be good enough", answer: "You're not on your own. A personal tutor supports you throughout, and assessments can be resubmitted until your tutor is happy." },
   clients: { title: "Finding clients once you're qualified", answer: "That's what the business mentorship is for: working out who you want to coach, how you'll reach them, and what to offer. See what's included below." },
   where_to_start: { title: "Knowing where to start", answer: "This plan is the start. The next step is below, and you can talk it through with us first if you'd rather." },
-  other: { title: "Something else", answer: "Book a 15-minute call and tell us what's on your mind. If it's not right for you, we'll say so." },
+  other: { title: "Something else", answer: "Book a 30-minute call and tell us what's on your mind. If it's not right for you, we'll say so." },
 };
 const PAYMENT_LINE: Record<Payment, string> = {
   full: "You said you'd most likely pay in full.",
@@ -129,7 +129,7 @@ const PAYMENT_LINE: Record<Payment, string> = {
 };
 const BTN = {
   start: { label: "Start now", href: "/enrol" },
-  call: { label: "Book a 15-minute call", href: "/book-call" },
+  call: { label: "Book a 30-minute call", href: "/book-call" },
   course: { label: "See what the course covers", href: "/courses" },
   notReady: { label: "Not ready yet", href: "/courses" },
 };

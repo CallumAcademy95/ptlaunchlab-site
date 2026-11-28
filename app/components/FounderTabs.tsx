@@ -24,12 +24,12 @@ const founders = [
     photo: "/ryan.webp",
     story: [
       "Ryan has 17 years on the gym floor and a career that most PTs only dream of. As a professional boxer, he built the kind of discipline and mental edge that translated directly into how he trains clients and runs a business.",
-      "He founded Ultimate Shred, an online PT business that he scaled to over £500,000 in revenue as an independent personal trainer, without a gym brand behind him. Just the right systems, the right offer, and the drive to build something real.",
+      "He founded Ultimate Shred, an online PT business that he built as an independent personal trainer, without a gym brand behind him. Just the right systems, the right offer, and the drive to build something real.",
       "At PT Launch Lab, Ryan is the mentor who's been through it. The self-doubt, the quiet months, the breakthrough moments. He tells it straight, shares what actually worked, and keeps students accountable to building something that pays them.",
     ],
     stats: [
       { value: "17 yrs", label: "On the gym floor" },
-      { value: "£500K+", label: "Ultimate Shred revenue" },
+      { value: "Founder", label: "Ultimate Shred" },
       { value: "Pro boxer", label: "Professional boxing career" },
     ],
   },

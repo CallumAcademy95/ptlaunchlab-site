@@ -243,7 +243,7 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
               Ready to write your own story?
             </h2>
             <p className="text-soft/60 text-lg mb-8">
-              Every person on this podcast started where you are now. Book a free call and find out if PT Launch Lab is the right next step for you.
+              Every person on this podcast started where you are now. Book a call and find out if PT Launch Lab is the right next step for you.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a

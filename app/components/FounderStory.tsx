@@ -8,7 +8,7 @@ const founders = [
 ];
 
 const stats = [
-  { value: "£500K+", label: "Revenue built by our\nfounders at Ultimate Shred" },
+  { value: "L2 + L3", label: "NCFE qualifications,\nOfqual-regulated" },
   { value: "500+",   label: "Personal trainers hired\nby the PT Launch Lab team" },
   { value: "8–16",   label: "Weeks to your fully\nrecognised Level 3 qualification" },
   { value: "1",      label: "Personal tutor assigned\nto you from day one" },
@@ -39,7 +39,7 @@ export default function FounderStory({ video = false }: { video?: boolean } = {}
             We don&apos;t just run PT courses. We run gyms. We hire trainers. We know what works.
           </p>
           <p className="text-soft/75 text-[16px] leading-relaxed mb-4">
-            Callum, Miles, and Ryan didn&apos;t start out as course providers. They started as gym owners — building Ultimate Shred from scratch into a business turning over £500,000 a year. Along the way, they hired hundreds of personal trainers. And they saw the same problem, again and again: talented people who&apos;d done the qualification, who loved fitness, who genuinely wanted to help people — but had no idea how to actually run a PT business. They were qualified. They just weren&apos;t ready.
+            Callum, Miles, and Ryan didn&apos;t start out as course providers. They started as gym owners — building Ultimate Shred from scratch. Along the way, they hired hundreds of personal trainers. And they saw the same problem, again and again: talented people who&apos;d done the qualification, who loved fitness, who genuinely wanted to help people — but had no idea how to actually run a PT business. They were qualified. They just weren&apos;t ready.
           </p>
           <p className="text-soft/75 text-[16px] leading-relaxed mb-8">
             PT Launch Lab was built to close that gap. Every module, every piece of business training, the guaranteed introduction was designed by people who&apos;ve been on the hiring side of the desk — and who know exactly what separates the PTs who build thriving careers from the ones who quietly give up six months after qualifying.

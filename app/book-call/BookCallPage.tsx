@@ -78,7 +78,7 @@ export default function BookCallPage() {
       <section className="pt-[112px] pb-12 md:pb-16 px-6">
         <div className="max-w-3xl mx-auto text-center">
           <p className="text-gold text-[11px] font-bold tracking-widest uppercase mb-4">
-            Free 15-min call · No pressure
+            30-min call · No pressure
           </p>
           <h1 className="font-display font-extrabold text-5xl md:text-7xl text-white leading-[0.95] tracking-tight mb-6">
             Talk to a real person
@@ -86,7 +86,7 @@ export default function BookCallPage() {
             <span className="text-gold">before you decide.</span>
           </h1>
           <p className="text-xl text-soft/85 mb-8 leading-relaxed max-w-2xl mx-auto">
-            15 minutes with Callum, Miles or Ryan. No script. No sales pitch.
+            30 minutes with Callum, Miles or Ryan. No script. No sales pitch.
             Just an honest chat about whether becoming a PT is right for you —
             and whether PT Launch Lab is the right route in.
           </p>
@@ -123,7 +123,7 @@ export default function BookCallPage() {
       <section id="calendly-section" className="py-16 md:py-24 px-6 bg-surface border-y border-white/[0.05]">
         <div className="max-w-3xl mx-auto">
           <h2 className="font-display font-extrabold text-4xl md:text-5xl text-white text-center leading-none tracking-tight mb-4">
-            Book your free call
+            Book your call
           </h2>
           <p className="text-lg md:text-xl text-soft/80 text-center mb-10 max-w-2xl mx-auto leading-relaxed">
             Two ways to chat. Pick whichever feels right — both are free, both are no-pressure.
@@ -264,7 +264,7 @@ export default function BookCallPage() {
                     "A real conversation about your situation",
                     "Honest answers — even if the answer is &quot;this isn&apos;t for you&quot;",
                     "Focused on what you want, not what we sell",
-                    "15 minutes. No more unless you want it",
+                    "30 minutes. No more unless you want it",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-3">
                       <CheckIcon />
@@ -317,7 +317,7 @@ export default function BookCallPage() {
             <StepCard
               number={3}
               title="The call itself"
-              description="15 mins. Real conversation. Then you decide if you want a next step — or you don&apos;t."
+              description="30 mins. Real conversation. Then you decide if you want a next step — or you don&apos;t."
             />
           </div>
         </div>

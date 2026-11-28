@@ -195,7 +195,7 @@ export const results: Record<ResultKey, ResultType> = {
     description:
       "You want real connection with clients and the freedom that comes with online income. A hybrid model gives you multiple revenue streams without being stuck in a gym 40 hours a week. This is how the best modern PTs build businesses that actually last.",
     nextStep:
-      "Get your Level 2 & 3 fast-track, start building in-person with a guaranteed gym introduction, then grow your online income alongside it. We've built this exact model ourselves — £500K+ as independent PTs — and we show you step by step how to do the same.",
+      "Get your Level 2 & 3 fast-track, start building in-person with a guaranteed gym introduction, then grow your online income alongside it. We've built this model ourselves as independent PTs, and we show you step by step how to do the same.",
     guideTitle: 'The Hybrid PT Blueprint',
     guideDescription:
       'How to run in-person and online coaching at the same time without burning out.',
@@ -239,7 +239,7 @@ export const results: Record<ResultKey, ResultType> = {
     description:
       "You've got the qualification. But something isn't clicking. Whether that's clients, income, niche, or just knowing what to do next. You don't need another certificate. You need someone to look at where you are, tell you what's actually holding you back, and help you build a plan that gets you moving.",
     nextStep:
-      "Book a free strategy call. We'll work out exactly where you're stuck and build a clear plan to get you earning consistently. No fluff, no generic advice. Just an honest conversation about your situation.",
+      "Book a strategy call. We'll work out exactly where you're stuck and build a clear plan to get you earning consistently. No fluff, no generic advice. Just an honest conversation about your situation.",
     guideTitle: 'The Qualified PT Restart Guide',
     guideDescription:
       'Already qualified but stuck? This guide breaks down the 5 most common reasons PTs fail to get traction and how to fix each one.',
@@ -263,7 +263,7 @@ export const results: Record<ResultKey, ResultType> = {
         "they have no marketing system — just hope and Instagram",
         "they're isolated, with nobody in their corner who's done this",
       ],
-      close: "Every one of these is fixable in a 15-minute conversation. The blocker is almost never the qualification.",
+      close: "Every one of these is fixable in a 30-minute conversation. The blocker is almost never the qualification.",
     },
     futurePacing: {
       intro: "12 months from now you could be:",

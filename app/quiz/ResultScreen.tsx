@@ -74,20 +74,20 @@ const AVATAR_PREFRAME: Record<Avatar, { eyebrow: string; headline: string; body:
 const AVATAR_CTA: Record<Avatar, { eyebrow: string; headline: string; sub: string; button: string }> = {
   starter: {
     eyebrow: 'When you\'re ready',
-    headline: 'Book Your Free 15-Min Career Call',
-    sub: "15 minutes with the team. We'll tell you straight if PT is the right move — and exactly what your first step looks like.",
+    headline: 'Book Your 30-Min Career Call',
+    sub: "30 minutes with the team. We'll tell you straight if PT is the right move — and exactly what your first step looks like.",
     button: 'Book My Career Call →',
   },
   switcher: {
     eyebrow: 'When you\'re ready',
-    headline: 'Book Your Free 15-Min Transition Call',
-    sub: "15 minutes with the team. We'll map your transition around your current salary, hours, and timeline — and tell you straight if the maths works.",
+    headline: 'Book Your 30-Min Transition Call',
+    sub: "30 minutes with the team. We'll map your transition around your current salary, hours, and timeline — and tell you straight if the maths works.",
     button: 'Map My Transition →',
   },
   returner: {
     eyebrow: 'When you\'re ready',
-    headline: 'Book a No-Pressure 15-Min Chat',
-    sub: "15 minutes with the team. We'll listen, ask kind questions, and tell you honestly if this is the right fit for your life right now.",
+    headline: 'Book a No-Pressure 30-Min Chat',
+    sub: "30 minutes with the team. We'll listen, ask kind questions, and tell you honestly if this is the right fit for your life right now.",
     button: 'Book My No-Pressure Chat →',
   },
 };
@@ -171,9 +171,9 @@ export default function ResultScreen({ name, resultKey, avatar, onStartOver }: P
   const preframe = avatar ? AVATAR_PREFRAME[avatar] : null;
   const cta = avatar ? AVATAR_CTA[avatar] : {
     eyebrow: "When you're ready",
-    headline: 'Book Your Free 15-Min Strategy Call',
-    sub: "15 minutes. No pressure. We'll map out your exact path into PT and answer every question you have.",
-    button: 'Book Your Free 15-Min Call →',
+    headline: 'Book Your 30-Min Strategy Call',
+    sub: "30 minutes. No pressure. We'll map out your exact path into PT and answer every question you have.",
+    button: 'Book Your 30-Min Call →',
   };
   const proof = avatar ? AVATAR_PROOF[avatar] : DEFAULT_PROOF;
 
@@ -344,7 +344,7 @@ export default function ResultScreen({ name, resultKey, avatar, onStartOver }: P
           The 90 Day PT Plan
         </h3>
         <p className="text-soft/60 text-sm mb-5 leading-relaxed">
-          Miles breaks down the exact system — watch before your call so the 15 minutes are spent on you, not the basics.
+          Miles breaks down the exact system — watch before your call so the 30 minutes are spent on you, not the basics.
         </p>
 
         <div className="relative mb-5">
@@ -386,7 +386,7 @@ export default function ResultScreen({ name, resultKey, avatar, onStartOver }: P
           {[
             { n: '1', t: 'You\'ve already completed your PT pathway quiz' },
             { n: '2', t: 'Watch the personalised recommendation video above' },
-            { n: '3', t: 'Book a free 15-minute call (when you\'re ready — not before)' },
+            { n: '3', t: 'Book a 30-minute call (when you\'re ready — not before)' },
             { n: '4', t: 'Speak to a course advisor — honest answers, no script' },
             { n: '5', t: 'Decide whether PT Launch Lab is the right fit for you' },
           ].map((step, i) => (
@@ -486,7 +486,7 @@ export default function ResultScreen({ name, resultKey, avatar, onStartOver }: P
         </a>
 
         <p className="text-center text-faint text-xs mt-3">
-          Free &middot; 15 min &middot; No obligation
+          30 min &middot; No obligation
         </p>
       </div>
 

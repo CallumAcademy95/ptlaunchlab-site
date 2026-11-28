@@ -6,7 +6,7 @@ import CallLink from "./CallLink";
 const send = (events: ReturnType<typeof ctaClickEvents>) => events.forEach(([name, params]) => trackEvent(name, params));
 
 /**
- * Enrol now + Book a free call. Both are links in the static HTML; inside a
+ * Enrol now + Book a call. Both are links in the static HTML; inside a
  * CallModalProvider the call link opens the pop-up instead of navigating.
  * @param legacy  Old GA events to send alongside cta_click (see LEGACY_EVENTS).
  */
@@ -32,7 +32,7 @@ export default function TwoWayCTA({
       </a>
       <CallLink source={source} onClick={() => send(ctaClickEvents(source, "call", legacy?.call))}
         className={`px-8 py-4 rounded-full font-semibold text-base text-center transition-all ${outline}`}>
-        Book a free call
+        Book a call
       </CallLink>
     </div>
   );

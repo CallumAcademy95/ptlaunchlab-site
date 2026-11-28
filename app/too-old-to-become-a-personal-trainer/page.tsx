@@ -205,7 +205,7 @@ export default function TooOldPage() {
             <p className="text-soft/70 text-lg mb-6">PT Launch Lab&apos;s NCFE Level 2 + Level 3 course is <strong className="text-white">{COURSE_PRICE_LABEL} all-in</strong> — fully online, video-assessed practical units, 24-hour tutor response, Mentorship Hub included.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
               <Link href="/quiz" className="px-7 py-3.5 rounded-full bg-gold text-deep font-bold text-sm hover:brightness-110 transition-all">Take the 60-Second Quiz →</Link>
-              <Link href="/book-call" className="px-7 py-3.5 rounded-full border border-gold text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all">Book a Free 15-Min Call</Link>
+              <Link href="/book-call" className="px-7 py-3.5 rounded-full border border-gold text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all">Book a 30-Min Call</Link>
             </div>
             <p className="text-soft/60 text-sm">
               See <Link href="/online-personal-trainer-course-uk" className="text-gold hover:underline font-semibold">our complete UK PT course guide</Link> or the <Link href="/personal-trainer-salary-uk" className="text-gold hover:underline font-semibold">PT salary breakdown by postcode</Link>.

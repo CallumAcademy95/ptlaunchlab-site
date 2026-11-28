@@ -128,7 +128,7 @@ export default function GymAcademyPage({ config: c }: { config: GymConfig }) {
                 </GymCtaLink>
                 <GymCtaLink href="#ring-me" source="gym-hero" action="call" gym={c.gymSlug}
                   className="px-10 py-3 rounded-full font-black uppercase tracking-wide text-base text-center border-2 border-white/40 text-white hover:bg-white/10 transition-all">
-                  Book a free call
+                  Book a call
                 </GymCtaLink>
               </div>
             )}
@@ -409,7 +409,7 @@ export default function GymAcademyPage({ config: c }: { config: GymConfig }) {
                 <GymCtaLink href="#ring-me" source="gym-pricing" action="call" gym={c.gymSlug}
                   className="font-bold underline underline-offset-4 hover:opacity-80"
                   style={{ color: c.primaryColor }}>
-                  Not sure? Book a free call
+                  Not sure? Book a call
                 </GymCtaLink>
               </p>
             </div>
@@ -448,7 +448,7 @@ export default function GymAcademyPage({ config: c }: { config: GymConfig }) {
                 </GymCtaLink>
                 <GymCtaLink href="#ring-me" source="gym-final" action="call" gym={c.gymSlug}
                   className="font-black uppercase tracking-wide text-base text-center px-12 py-5 rounded-full border-2 border-white/60 text-white hover:bg-white/10 transition-all">
-                  Book a free call
+                  Book a call
                 </GymCtaLink>
               </div>
             )}

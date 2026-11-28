@@ -92,7 +92,7 @@ test("hero: pay-in-full price row and two gym-attributed buttons", () => {
   assert.match(p, /data-cta-source="gym-hero"/);
   const hero = p.slice(p.indexOf('data-cta-source="gym-hero"'), p.indexOf("── HOOK ──"));
   assert.match(hero, /href=\{enrolPath\}[\s\S]*?>\s*Enrol now\s*</);
-  assert.match(hero, /href="#ring-me"[\s\S]*?>\s*Book a free call\s*</);
+  assert.match(hero, /href="#ring-me"[\s\S]*?>\s*Book a call\s*</);
   const priceRow = p.slice(p.indexOf("{COURSE_PRICE_LABEL}"), p.indexOf('data-cta-source="gym-hero"'));
   assert.match(priceRow, /Everything included/);
   assert.match(priceRow, /Flexible ways to pay at checkout/);
@@ -117,7 +117,7 @@ test("pricing: one featured pay-in-full card, then the monthly link and the call
   for (const s of ["Pay in full", "{COURSE_PRICE_LABEL}", "{memberPriceLabel}", "Everything included", "Flexible ways to pay at checkout"]) assert.ok(card.includes(s), s);
   assert.match(card, /href=\{enrolPath\}[\s\S]*?>\s*Enrol now\s*</);
   assert.match(p, /href=\{enrolPath\}[\s\S]{0,400}?Prefer \{MONTHLY_PAYMENTS\} monthly payments of \{MONTHLY_PRICE_LABEL\}\? See payment options →/);
-  assert.match(p, /href="#ring-me"[\s\S]{0,400}?Not sure\? Book a free call/);
+  assert.match(p, /href="#ring-me"[\s\S]{0,400}?Not sure\? Book a call/);
   assert.match(p, /source="gym-pricing-monthly"[\s\S]{0,300}?Prefer \{MONTHLY_PAYMENTS\}/, "the monthly link has its own source");
   assert.doesNotMatch(p, /Pay Monthly/, "no second card");
 });
@@ -133,10 +133,10 @@ test("final CTA: everything-included line and the two buttons", () => {
   const fin = p.slice(p.indexOf("── FINAL CTA ──"), p.indexOf("</main>"));
   assert.match(fin, /`\$\{COURSE_PRICE_LABEL\}, everything included`/);
   assert.match(fin, /href=\{enrolPath\}[\s\S]*?>\s*Enrol now\s*</);
-  assert.match(fin, /href="#ring-me"[\s\S]*?>\s*Book a free call\s*</);
+  assert.match(fin, /href="#ring-me"[\s\S]*?>\s*Book a call\s*</);
 });
 
-test("every Book a free call goes to the gym's ring-me form, which exists", () => {
+test("every Book a call goes to the gym's ring-me form, which exists", () => {
   const p = src(PAGE);
   assert.doesNotMatch(p, /\/book-call|CALL_HREF|ENROL_HREF/, "no site-wide call or enrol hrefs");
   assert.match(p, /<GymCallbackForm gymSlug=\{c\.gymSlug\}/);
