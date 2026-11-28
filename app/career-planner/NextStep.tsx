@@ -149,15 +149,15 @@ export default function NextStep({ plan, answers, lead, nextToken }: {
         </div>
 
         {booking && (
-          <div className="mt-5" id="ns-booking" ref={bookingRef}>
+          <div className="mt-5 scroll-mt-24" id="ns-booking" ref={bookingRef}>
             {/* Callum's book-a-call video: thanks them for the form and says "book below",
                 so it sits directly above the calendar. */}
             <div className="mb-5">
               <ClickToPlay
-                source={{ kind: "file", src: "/video/funnel-book-call-1080.mp4", srcSmall: "/video/funnel-book-call-720.mp4" }}
-                poster="/video/funnel-book-call-poster.jpg"
+                source={{ kind: "file", src: "/video/book-call-vsl-1080.mp4", srcSmall: "/video/book-call-vsl-720.mp4" }}
+                poster="/video/book-call-vsl-poster.jpg"
                 title="How a call with PT Launch Lab works"
-                label="76 sec · sound on"
+                label="75 sec · sound on"
                 trackAs="planner_book_call_vsl"
                 metaEvent="VSLPlay"
               />

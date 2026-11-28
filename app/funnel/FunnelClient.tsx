@@ -6,7 +6,6 @@ import LeadForm from "@/app/components/LeadForm";
 import { WA_CONSENT_LINE, withWaConsent } from "@/app/lib/waConsent";
 import CallLink from "@/app/components/cta/CallLink";
 import NapLine from "@/app/components/NapLine";
-import ClickToPlay from "@/app/components/ClickToPlay";
 import { GOOGLE_PROFILE_URL } from "@/app/lib/contactDetails";
 import { trackEvent } from "@/app/lib/gtag";
 import { ENROL_HREF, ctaClickEvents } from "@/app/lib/homeCta";
@@ -308,40 +307,6 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
             <p className="text-[#8CA3BF] text-base mb-6">You&apos;re getting a pathway into the fitness industry.</p>
             <a href="/enrol" className="inline-block px-10 py-4 rounded-full bg-[#F5C518] text-[#072B4A] font-bold text-base hover:brightness-110 transition-all shadow-lg shadow-[#F5C518]/20">
               Apply Now — See If This Is Right For You →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ── VIDEO ─────────────────────────────────────────────── */}
-      <section className="bg-[#072B4A] py-20">
-        <div className="max-w-4xl mx-auto px-6">
-          <p className="text-[#F5C518] text-xs font-semibold tracking-widest uppercase text-center mb-4">Not sure yet?</p>
-          <h2 className="text-3xl md:text-4xl font-bold text-white text-center leading-tight mb-3">
-            Talk it through with Callum
-            <br />
-            <span className="text-[#F5C518]">on a 15–20 minute call.</span>
-          </h2>
-          <p className="text-[#8CA3BF] text-center text-base mb-10 max-w-2xl mx-auto">
-            Callum explains how the call works: you pick a time, we ring you, and we build a plan around who you want to be and what you want to do. No hard sell.
-          </p>
-          {/* The video says "book below": the Book button sits directly under it. */}
-          <div className="mb-8">
-            <ClickToPlay
-              source={{ kind: "file", src: "/video/funnel-book-call-1080.mp4", srcSmall: "/video/funnel-book-call-720.mp4" }}
-              poster="/video/funnel-book-call-poster.jpg"
-              title="How a call with PT Launch Lab works"
-              label="76 sec · sound on"
-              trackAs="funnel_book_call_vsl"
-              metaEvent="VSLPlay"
-            />
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="/book-call" className="px-8 py-4 rounded-full bg-[#F5C518] text-[#072B4A] font-bold text-base hover:brightness-110 transition-all shadow-lg shadow-[#F5C518]/20 text-center">
-              Book your call →
-            </a>
-            <a href="/enrol" className="px-8 py-4 rounded-full border-2 border-white/40 text-white font-semibold text-base hover:bg-white/10 transition-all text-center">
-              Ready now? Enrol
             </a>
           </div>
         </div>
