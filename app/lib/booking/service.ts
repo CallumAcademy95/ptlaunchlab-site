@@ -97,6 +97,8 @@ export async function book(input: BookingInput, opts: { source: "web" | "setter"
       end_at: new Date(input.startMs + CALL_TYPES[input.callType].minutes * MIN).toISOString(),
       name: input.name, email: input.email, phone: input.phone, answers: input.answers,
       consultation_id: opts.consultationId ?? "", source: opts.source, is_test: !!opts.isTest,
+      // Where the booker came from (stored in crm_bookings.utm). Older database functions ignore the key.
+      utm: input.attribution ?? {},
       manage_token_hash: hash, manage_token_plain: token,
     }, rules.bufferMinutes);
     if (!r.ok) return r.taken ? { ok: false as const, error: "That time's just gone.", taken: true } : { ok: false as const, error: r.error };

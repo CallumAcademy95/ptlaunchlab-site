@@ -76,3 +76,25 @@ test("markRefusal: a call can't be marked done/no-show before it starts", () => 
   assert.equal(markRefusal(start, Date.parse(start) + 3600_000), null);
   assert.equal(markRefusal("not a date", Date.parse(start)), "This call hasn't started yet.");
 });
+
+// WHAT THIS PROTECTS (29 Nov): a direct calendar booking keeps where the booker came from
+// (first/last-touch utm) so it can be stored in crm_bookings.utm; junk keys and oversized
+// values are dropped, and a booking without attribution still validates.
+test("carries sanitised attribution and drops unknown keys", () => {
+  const r = validateBookingInput({ ...good, attribution: { fts: "youtube", ftm: "description", ftc: "podcast", ftco: "41zBjE7HixE", ltco: "x".repeat(500), evil: "<script>" } });
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.value.attribution.fts, "youtube");
+    assert.equal(r.value.attribution.ftco, "41zBjE7HixE");
+    assert.equal(r.value.attribution.ltco?.length, 120);
+    assert.equal("evil" in r.value.attribution, false);
+  }
+});
+test("no attribution sent still books, with an empty object", () => {
+  const r = validateBookingInput(good);
+  assert.equal(r.ok, true);
+  if (r.ok) assert.deepEqual(r.value.attribution, {});
+  const bad = validateBookingInput({ ...good, attribution: "not-an-object" });
+  assert.equal(bad.ok, true);
+  if (bad.ok) assert.deepEqual(bad.value.attribution, {});
+});

@@ -1,6 +1,7 @@
 // Validation for the public booking POST and Callum's availability settings. Pure.
 import { CALL_TYPES, type CallType } from "./callTypes.ts";
 import type { Rules, Block } from "./slots.ts";
+import { sanitizeAttribution, type Attribution } from "../attribution.ts";
 
 export interface BookingInput {
   callType: CallType;
@@ -10,6 +11,8 @@ export interface BookingInput {
   phone: string;
   answers: Record<string, string | string[]>;
   t: string | null;
+  /** First/last-touch utm tags from the browser, sanitised (same shape the lead forms send). */
+  attribution: Attribution;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -58,7 +61,8 @@ export function validateBookingInput(raw: unknown): { ok: true; value: BookingIn
     }
   }
   const t = typeof r.t === "string" && r.t.length > 0 && r.t.length < 600 ? r.t : null;
-  return { ok: true, value: { callType, startMs, name, email, phone, answers, t } };
+  const attribution = sanitizeAttribution(r.attribution);
+  return { ok: true, value: { callType, startMs, name, email, phone, answers, t, attribution } };
 }
 
 const DEFAULTS: Rules = { weeklyHours: {}, daysOff: [], minNoticeMinutes: 240, horizonDays: 14, bufferMinutes: 15, maxPerDay: null };
