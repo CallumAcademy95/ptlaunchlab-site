@@ -83,7 +83,7 @@ export default function PhoneCallbackForm() {
           <li className="flex items-start gap-3">
             <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gold/20 text-gold font-bold text-sm flex items-center justify-center mt-0.5">3</span>
             <div>
-              <p className="text-white text-sm font-semibold">The call — 15 mins</p>
+              <p className="text-white text-sm font-semibold">The call — 30 mins</p>
               <p className="text-soft text-xs leading-relaxed mt-0.5">
                 Callum rings from {CALLER_DISPLAY}. Real conversation. No pressure. You decide what happens after.
               </p>

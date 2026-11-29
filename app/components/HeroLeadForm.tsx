@@ -31,21 +31,21 @@ const COPY: Record<Avatar, { eyebrow: string; submit: string; busy: string; than
     submit: "Start My PT Career →",
     busy: "One sec…",
     thankHeadline: "You're in.",
-    thankBody: "We'll be in touch shortly. While you're here — book your free 15-min call so we can map the route in person.",
+    thankBody: "We'll be in touch shortly. While you're here — book your 30-min call so we can map the route in person.",
   },
   switcher: {
     eyebrow: "See if it works for your situation — no pressure",
     submit: "See How It Works →",
     busy: "One sec…",
     thankHeadline: "You're in.",
-    thankBody: "We'll be in touch shortly. Book a 15-min call below and we'll walk through your exact transition plan.",
+    thankBody: "We'll be in touch shortly. Book a 30-min call below and we'll walk through your exact transition plan.",
   },
   returner: {
     eyebrow: "Honest answers, no pressure",
     submit: "I'm Ready to Hear More →",
     busy: "One sec…",
     thankHeadline: "Got it — thank you.",
-    thankBody: "We'll be in touch shortly. If you'd like to talk it through, book a no-pressure 15-min chat below.",
+    thankBody: "We'll be in touch shortly. If you'd like to talk it through, book a no-pressure 30-min chat below.",
   },
 };
 
@@ -64,7 +64,7 @@ export default function HeroLeadForm({ avatar }: { avatar: Avatar }) {
           data-cta="hero-form-thanks"
           className="block w-full sm:w-auto sm:inline-block text-center px-8 py-4 rounded-full bg-gold text-deep font-bold text-base hover:brightness-110 transition-all shadow-lg shadow-gold/30"
         >
-          Book Your Free 15-Min Call →
+          Book Your 30-Min Call →
         </Link>
       </div>
     );

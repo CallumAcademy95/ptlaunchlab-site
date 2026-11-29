@@ -66,7 +66,7 @@ export default function ContactPage() {
                 <p className="text-[#4A6280] text-xs font-semibold tracking-widest uppercase mb-4">Or book a call directly</p>
                 <a href="/book-call"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F5C518] text-[#072B4A] font-bold text-sm hover:brightness-110 transition-all">
-                  Book a Free Consultation →
+                  Book a Call →
                 </a>
               </div>
             </div>

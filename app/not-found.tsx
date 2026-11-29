@@ -8,7 +8,7 @@ import Footer from "./components/Footer";
 export const metadata: Metadata = {
   title: "Page not found — PT Launch Lab",
   description:
-    "That page doesn't exist. Find the NCFE Level 3 Personal Trainer course, book a free call, or take the two-minute career quiz.",
+    "That page doesn't exist. Find the NCFE Level 3 Personal Trainer course, book a call, or take the two-minute career quiz.",
   robots: { index: false, follow: true },
 };
 
@@ -23,7 +23,7 @@ const destinations = [
   {
     href: "/book-call",
     title: "Discover Your Pathway",
-    blurb: "A free call to work out whether PT is the right move.",
+    blurb: "A call to work out whether PT is the right move.",
   },
   {
     href: "/quiz",

@@ -96,10 +96,10 @@ export default function ReviewsPage() {
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="font-display font-extrabold text-3xl md:text-4xl text-white leading-none tracking-tight mb-4">Thinking about the course?</h2>
             <p className="text-soft/70 text-lg mb-6">
-              {COURSE_PRICE_LABEL} in full or {MONTHLY_PLAN_LABEL}, everything included. Book a free 15-minute call and ask us anything first.
+              {COURSE_PRICE_LABEL} in full or {MONTHLY_PLAN_LABEL}, everything included. Book a 30-minute call and ask us anything first.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link href="/book-call" className="px-7 py-3.5 rounded-full bg-gold text-deep font-bold text-sm hover:brightness-110 transition-all">Book a Free Call →</Link>
+              <Link href="/book-call" className="px-7 py-3.5 rounded-full bg-gold text-deep font-bold text-sm hover:brightness-110 transition-all">Book a Call →</Link>
               <Link href="/courses" className="px-7 py-3.5 rounded-full border border-gold text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all">See the Course</Link>
             </div>
           </div>

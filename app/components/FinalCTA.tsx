@@ -49,7 +49,7 @@ export default function FinalCTA({ source }: { source?: string } = {}) {
           className="justify-center mb-4"
           legacy={{ call: LEGACY_EVENTS.finalCall, enrol: LEGACY_EVENTS.finalEnrol }}
         />
-        <p className="text-faint text-xs mb-8">Free 15-min call · No pressure · Straight answers</p>
+        <p className="text-faint text-xs mb-8">30-min call · No pressure · Straight answers</p>
 
         <div className="w-12 h-px bg-white/[0.1] mx-auto mb-6" />
         <p className="text-faint text-xs tracking-wide">

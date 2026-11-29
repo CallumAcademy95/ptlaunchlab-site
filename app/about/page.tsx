@@ -50,7 +50,7 @@ const values = [
 const stats = [
   { value: "500+", label: "PTs hired by our team" },
   { value: "30+", label: "Years combined experience" },
-  { value: "£500K+", label: "Revenue as independent PTs" },
+  { value: "L2 + L3", label: "NCFE qualifications, Ofqual-regulated" },
   { value: "100s", label: "Students qualified" },
 ];
 
@@ -91,7 +91,7 @@ const foundersSchema = {
       worksFor: { "@type": "Organization", name: "PT Launch Lab", url: "https://ptlaunchlab.co.uk" },
       url: "https://ptlaunchlab.co.uk/about",
       sameAs: ["https://www.youtube.com/@ptlaunchlab", "https://www.instagram.com/ptlaunchlab"],
-      description: "Co-founder of PT Launch Lab and experienced personal trainer and gym owner. Has hired 500+ personal trainers and built a fitness business generating over £500K in revenue.",
+      description: "Co-founder of PT Launch Lab and experienced personal trainer and gym owner. Has hired 500+ personal trainers and built Ultimate Shred as an independent personal trainer.",
     },
     {
       "@type": "Person",
@@ -169,7 +169,7 @@ export default function AboutPage() {
                 We run gyms. We hire trainers. We know what works.
               </p>
               <p className="text-lg text-soft/70 leading-relaxed mb-8">
-                PT Launch Lab was built by Callum, Miles and Ryan — three personal trainers who scaled a fitness business to over £500K in revenue, hired hundreds of PTs, and then built the academy they wished had existed when they were starting out.
+                PT Launch Lab was built by Callum, Miles and Ryan — three personal trainers who built their own fitness business, hired hundreds of PTs, and then built the academy they wished had existed when they were starting out.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a href="/courses"
@@ -303,7 +303,7 @@ export default function AboutPage() {
               Want to know if this is<br /><span className="text-gold">right for you?</span>
             </h2>
             <p className="text-soft/60 text-lg mb-10">
-              Book a free 15-minute call with Callum, Miles or Ryan. No pressure, no script — just an honest conversation about your situation and what the right next step looks like.
+              Book a 30-minute call with Callum, Miles or Ryan. No pressure, no script — just an honest conversation about your situation and what the right next step looks like.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="/book-call"

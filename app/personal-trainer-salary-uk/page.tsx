@@ -233,7 +233,7 @@ export default function SalaryPage() {
             <p className="text-soft/70 text-lg mb-6">PT Launch Lab&apos;s NCFE Level 2 + Level 3 course is <strong className="text-white">{COURSE_PRICE_LABEL} all-in</strong> — including the Mentorship Hub and direct access to Callum, Ryan and Miles (the people quoted throughout this article) when you&apos;re stuck on the business side.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
               <Link href="/quiz" className="px-7 py-3.5 rounded-full bg-gold text-deep font-bold text-sm hover:brightness-110 transition-all">Take the 60-Second Quiz →</Link>
-              <Link href="/book-call" className="px-7 py-3.5 rounded-full border border-gold text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all">Book a Free 15-Min Call</Link>
+              <Link href="/book-call" className="px-7 py-3.5 rounded-full border border-gold text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all">Book a 30-Min Call</Link>
             </div>
             <p className="text-soft/60 text-sm">
               For the full picture on becoming a UK personal trainer, read{" "}

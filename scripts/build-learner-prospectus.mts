@@ -118,7 +118,7 @@ const page = (n: number, inner: string, cls = "") =>
 const actions = (dark = false) => `
   <div class="actions${dark ? " dark" : ""}">
     <a class="btn primary" href="${ENROL}"><span class="btn-label">Enrol now</span><span class="btn-url">${short(ENROL)}</span></a>
-    <a class="btn" href="${BOOK}"><span class="btn-label">Book a free call</span><span class="btn-url">${short(BOOK)}</span></a>
+    <a class="btn" href="${BOOK}"><span class="btn-label">Book a call</span><span class="btn-url">${short(BOOK)}</span></a>
   </div>`;
 
 const units = (list: [string, string][], start: number) =>
@@ -406,7 +406,7 @@ export function buildProspectusHtml(): string {
   academy they wished had existed when they were starting out.</p>
   <div class="stats">
     <div class="stat"><div class="v">500+</div><div class="l">PTs hired by our team</div></div>
-    <div class="stat"><div class="v">£500K+</div><div class="l">Revenue from a fitness business Ryan built as an independent PT</div></div>
+    <div class="stat"><div class="v">L2 + L3</div><div class="l">NCFE qualifications, Ofqual-regulated</div></div>
     <div class="stat"><div class="v">30+ yrs</div><div class="l">Miles's time in the fitness industry</div></div>
   </div>
   <div class="founder"><img src="callum.webp" alt="Callum Brown"><div>
@@ -417,7 +417,7 @@ export function buildProspectusHtml(): string {
   <div class="founder"><img src="ryan.webp" alt="Ryan Robinson"><div>
     <div class="role">Co-Founder &amp; Mentor</div><h3>Ryan Robinson</h3>
     <p>Ryan has 17 years on the gym floor and a professional boxing career. He founded Ultimate Shred, an
-    online PT business he scaled to over £500,000 in revenue as an independent personal trainer.</p></div></div>
+    online PT business he built as an independent personal trainer.</p></div></div>
   <div class="founder"><img src="miles.webp" alt="Miles Halstead"><div>
     <div class="role">Co-Founder &amp; Director</div><h3>Miles Halstead</h3>
     <p>More than thirty years in the fitness industry, from corporate management to owning his own
@@ -490,7 +490,7 @@ export function buildProspectusHtml(): string {
       Whether they interview you, and whether you get the job, is their call.</p></div>
   </div>
   <h2 style="font-size:22pt;margin-top:2mm;">Your next step</h2>
-  <p>Ready? Enrol and you get access straight away. Still have questions? Book a free 15-minute call.
+  <p>Ready? Enrol and you get access straight away. Still have questions? Book a 30-minute call.
   We'll give you straight answers, and if the course isn't right for you, we'll say so.</p>
   ${actions()}
   <div class="contact">
