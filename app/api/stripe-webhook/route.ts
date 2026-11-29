@@ -22,7 +22,6 @@ import {
   planLabel,
   outstandingBalancePence,
   formatGbp,
-  type SaleShape,
 } from "@/app/lib/coursePlan";
 import {
   subscriptionPlanKind,
@@ -36,6 +35,8 @@ import {
 import { formatPence, MONTHLY_PAYMENTS, MONTHLY_PRICE_LABEL, MONTHLY_PLAN_TOTAL_PENCE } from "@/app/lib/pricing";
 import { PHONE_NATIONAL } from "@/app/lib/contactDetails";
 import { buildInviteUrl, invitePostBody, type InvitePayload } from "@/app/lib/enrolmentInvite";
+import { isCourseSale, saleShape } from "@/app/lib/courseSale";
+import { recordWinFromSession } from "@/app/lib/wins/data";
 
 // Stripe -> GA4 Measurement Protocol webhook
 //
@@ -67,41 +68,6 @@ export const runtime = "nodejs"; // need crypto + raw body
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "info@ptlaunchlab.co.uk";
-
-// Separate PTLL course sales from anything else on this shared Stripe account
-// (e.g. Ultimate Shred gym memberships) so only course sales fire the PTLL
-// pixel + GA4 Purchase.
-//
-// Deposit sales became subscriptions when instalments were automated (£599 now
-// + £200/month), so `mode` alone no longer separates a course sale from a gym
-// membership. Sessions created by /api/checkout carry source=api-checkout-session
-// and are ALWAYS ours — trust that first. Everything else falls back to the old
-// mode + £500 floor test, which still covers sales made through raw Payment
-// Links (the fallback path) and keeps USA gym subscriptions out.
-//
-// The £99 September entry price sits UNDER that floor, so a sale that took the
-// Payment Link fallback would drop out of GA4 and CAPI entirely — silently, and
-// only on the path that runs when something else has already gone wrong. It is
-// admitted by its Payment Link id rather than by its amount: a bare "£99 counts"
-// rule would also admit any unrelated one-off £99 charge on this shared account.
-// (Legacy: the September link is retired, kept so a late sale is still seen.)
-const SEPT99_PAYMENT_LINK_ID =
-  process.env.STRIPE_SEPT99_PAYMENT_LINK_ID || "plink_1U8Jic99z9lThumnrEWofv3y";
-
-// From October 2026 the monthly plan's first payment is £99.99 on a SUBSCRIPTION
-// — under the £500 floor AND in the mode the floor test rejects outright. So the
-// two current plans are admitted by metadata, never by amount: API sessions
-// carry source=api-checkout-session, and the two raw fallback Payment Links must
-// be created with metadata ptll_product=course (Stripe copies a Payment Link's
-// metadata onto every session it creates).
-function isCourseSale(session: StripeSession): boolean {
-  if (session.metadata?.source === "api-checkout-session") return true;
-  if (session.metadata?.ptll_product === "course") return true;
-  if (session.mode === "subscription") return false;
-  if (session.payment_link === SEPT99_PAYMENT_LINK_ID) return true;
-  const amountGbp = (session.amount_total ?? 0) / 100;
-  return amountGbp >= 500;
-}
 
 function verifySignature(payload: string, header: string | null, secret: string): boolean {
   if (!header || !secret) return false;
@@ -152,28 +118,6 @@ type StripeEvent = {
 };
 
 // The single place a Stripe session is reduced to what decides deposit-vs-PIF.
-// Everything downstream — the alarm, both emails, the Sheet, Meta — classifies
-// off this, so they cannot disagree with each other again. See app/lib/coursePlan.
-function saleShape(session: StripeSession): SaleShape {
-  // contract_value_pence is exact and stamped from October 2026. Older sessions
-  // only carry contract_value in POUNDS; SaleShape works in pence throughout, so
-  // convert here (rounded — 999.9 × 100 is not an integer in floating point)
-  // rather than letting two units meet anywhere near a balance calculation.
-  const stampedPence = Number(session.metadata?.contract_value_pence);
-  const contractPounds = Number(session.metadata?.contract_value);
-  return {
-    mode: session.mode,
-    amountTotalPence: session.amount_total ?? 0,
-    metadataPlan: session.metadata?.plan,
-    contractValuePence:
-      Number.isFinite(stampedPence) && stampedPence > 0
-        ? Math.round(stampedPence)
-        : Number.isFinite(contractPounds) && contractPounds > 0
-          ? Math.round(contractPounds * 100)
-          : null,
-  };
-}
-
 function decodeClientRef(raw: string | null | undefined): Record<string, string> {
   if (!raw) return {};
   try {
@@ -1119,6 +1063,15 @@ export async function POST(req: NextRequest) {
           await sendEnrolmentInvite(session);
         } catch (err) {
           console.error("[stripe-webhook] Praxel invite dispatch failed:", err);
+        }
+        // CRM Wins: one row per course sale so Callum can record what worked. Last and
+        // best-effort: nothing above depends on it, and a failure only means the row
+        // appears on the next "Refresh buyers" instead.
+        try {
+          const created = (session as { created?: number }).created ?? Math.floor(Date.now() / 1000);
+          await recordWinFromSession({ ...session, created });
+        } catch (err) {
+          console.error("[stripe-webhook] CRM win record failed:", err);
         }
       } else {
         console.log(`[stripe-webhook] non-course sale (£${amountGbp}) — skipping PTLL GA4 + Meta Purchase`);
