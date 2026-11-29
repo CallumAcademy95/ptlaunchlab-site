@@ -92,7 +92,7 @@ export default async function Hero() {
 
             {/* Urgency line */}
             <p className="text-soft/50 text-xs mb-7 animate-fade-in-up animate-delay-200">
-              Free 15-min call · No pressure · Tutor assigned within 24 hours of enrolling
+              30-min call · No pressure · Tutor assigned within 24 hours of enrolling
             </p>
 
             {/* Trust bar — the "100% online" bullet shows only on the national variant */}

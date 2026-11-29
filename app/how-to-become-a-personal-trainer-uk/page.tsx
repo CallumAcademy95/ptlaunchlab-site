@@ -540,7 +540,7 @@ export default function HowToBecomePtUkPage() {
               Ready to start?<br /><span className="text-gold">Two ways to take the next step.</span>
             </h2>
             <p className="text-soft/80 text-lg mb-10">
-              Take the 60-second career quiz if you want a personalised path, or book a free 15-min call if you&apos;d rather just talk it through with a real coach.
+              Take the 60-second career quiz if you want a personalised path, or book a 30-min call if you&apos;d rather just talk it through with a real coach.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -553,7 +553,7 @@ export default function HowToBecomePtUkPage() {
                 href="/book-call"
                 className="px-8 py-4 rounded-full border border-gold text-gold font-semibold hover:bg-gold hover:text-deep transition-all"
               >
-                Book a Free 15-Min Call
+                Book a 30-Min Call
               </Link>
             </div>
           </div>

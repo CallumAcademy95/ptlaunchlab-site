@@ -74,7 +74,7 @@ export default function WhatsAppPage() {
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-soft/75 text-base">
               Not into WhatsApp?{" "}
-              <Link href="/book-call" className="text-gold hover:brightness-110 font-semibold">Book a free 15-min call</Link>{" "}
+              <Link href="/book-call" className="text-gold hover:brightness-110 font-semibold">Book a 30-min call</Link>{" "}
               or{" "}
               <Link href="/quiz" className="text-gold hover:brightness-110 font-semibold">take the 60-second quiz</Link>.
             </p>

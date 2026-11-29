@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CallType, Question } from "@/app/lib/booking/callTypes";
 import PhoneCallbackForm from "@/app/book-call/components/PhoneCallbackForm";
 import { CALLER_DISPLAY } from "@/app/lib/contactDetails";
+import { readAttribution } from "@/app/lib/submitLead";
 import CallPrep from "./CallPrep";
 
 type Slot = { iso: string; label: string };
@@ -49,7 +50,7 @@ export default function BookingFlow({ callType, questions, prefill, token, onBoo
     setBusy(true); setError(null);
     const r = await fetch("/api/booking", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: callType, startIso: pick.iso, ...form, answers, t: token }),
+      body: JSON.stringify({ type: callType, startIso: pick.iso, ...form, answers, t: token, attribution: readAttribution() }),
     }).then((x) => x.json()).catch(() => ({ ok: false, error: "Something went wrong. Please try again." }));
     setBusy(false);
     if (r.ok) { setDone({ label: r.label, phone: r.phone, manageUrl: r.manageUrl }); onBooked?.({ label: r.label }); return; }

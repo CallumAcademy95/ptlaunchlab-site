@@ -139,8 +139,8 @@ const objections = [
   {
     quote: "What if it's not the right fit for me?",
     answer:
-      "Book a 15-minute call before you commit to anything. We'd rather tell you it isn't a fit than push you into something that doesn't work. No pressure, no script — just a real conversation.",
-    link: { href: "/book-call", label: "Book a free 15-min call →" },
+      "Book a 30-minute call before you commit to anything. We'd rather tell you it isn't a fit than push you into something that doesn't work. No pressure, no script — just a real conversation.",
+    link: { href: "/book-call", label: "Book a 30-min call →" },
   },
 ];
 
@@ -188,7 +188,7 @@ const faqs = [
   { q: "It's fully online, so how is the practical side assessed?", a: "By video. You practise in a gym you already use, coaching a friend or family member through real sessions: inductions, programmes, technique. You film it, and your tutor watches the footage and either signs it off or tells you what to fix. NCFE accepts video-assessed practical work, and gyms hire PTs assessed this way." },
   { q: "How long does it take?", a: "Most students complete in 8–16 weeks. Because it's fully online and self-paced, you fit it around your job, your family, your life." },
   { q: "What is the guaranteed gym introduction?", a: "Once you qualify, we approach at least one gym on your behalf: either one in our partner network, or one local to you. It is a warm introduction rather than a job-board listing. Whether they interview you, and whether you get the job, is their call. We've hired 500+ PTs ourselves, so we know what gyms look for and we prepare you for it." },
-  { q: "Can I spread the cost?", a: `Yes. You can pay ${MONTHLY_PAYMENTS} monthly payments of ${MONTHLY_PRICE_LABEL}, with no interest. The first is taken when you enrol, then one a month. Book a free call if you'd like to talk it through.` },
+  { q: "Can I spread the cost?", a: `Yes. You can pay ${MONTHLY_PAYMENTS} monthly payments of ${MONTHLY_PRICE_LABEL}, with no interest. The first is taken when you enrol, then one a month. Book a call if you'd like to talk it through.` },
 ];
 
 function CheckIcon() {
@@ -420,7 +420,7 @@ export default function CoursesPage() {
               </div>
             </div>
             <p className="text-center text-soft/60 text-sm mt-8">
-              Not sure which side you&apos;re on? <a href="/book-call" className="text-gold hover:underline">Book a free 15-min call</a> and we&apos;ll tell you honestly.
+              Not sure which side you&apos;re on? <a href="/book-call" className="text-gold hover:underline">Book a 30-min call</a> and we&apos;ll tell you honestly.
             </p>
           </div>
         </section>
@@ -504,7 +504,7 @@ export default function CoursesPage() {
               ))}
             </div>
             <p className="text-center text-faint text-xs md:text-sm mt-10 max-w-2xl mx-auto leading-relaxed">
-              Both plans include the same qualification, Mentorship Hub, personal tutor, and a guaranteed gym introduction. Want to talk it through first? <a href="/book-call" className="text-gold hover:underline">Book a free 15-min call</a>.
+              Both plans include the same qualification, Mentorship Hub, personal tutor, and a guaranteed gym introduction. Want to talk it through first? <a href="/book-call" className="text-gold hover:underline">Book a 30-min call</a>.
             </p>
           </div>
         </section>
@@ -532,7 +532,7 @@ export default function CoursesPage() {
               Ready to start?<br /><span className="text-gold">Let&apos;s build your career.</span>
             </h2>
             <p className="text-soft/60 text-lg mb-10">
-              Enrol today and start your Level 2 &amp; 3 qualification immediately — or book a free call if you want to talk it through first.
+              Enrol today and start your Level 2 &amp; 3 qualification immediately — or book a call if you want to talk it through first.
             </p>
             <TwoWayCTA source="courses-final" className="justify-center" />
           </div>

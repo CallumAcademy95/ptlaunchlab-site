@@ -508,7 +508,7 @@ export default function OnlinePtCourseUkPage() {
                 href="/book-call"
                 className="px-8 py-4 rounded-full border border-gold text-gold font-semibold hover:bg-gold hover:text-deep transition-all"
               >
-                Book a Free 15-Min Call
+                Book a 30-Min Call
               </Link>
             </div>
           </div>

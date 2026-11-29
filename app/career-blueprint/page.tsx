@@ -311,7 +311,7 @@ export default function CareerBlueprintPage() {
               <span className="text-gold">fitness career?</span>
             </h2>
             <p className="text-soft/85 text-lg mb-10 max-w-xl mx-auto">
-              Book a free 15-minute call and we&apos;ll walk through your plan honestly — or enrol today and get started. No pressure, no hard sell.
+              Book a 30-minute call and we&apos;ll walk through your plan honestly — or enrol today and get started. No pressure, no hard sell.
             </p>
             <TwoWayCTA source="blueprint-final" className="justify-center" />
           </div>

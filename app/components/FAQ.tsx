@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     q: "How much can I realistically earn as a PT?",
-    a: "It varies, and we will not give you a number that flatters the course. A PT working in a gym on an employed basis typically earns £20,000–£28,000 to start, rising with experience. Self-employed PTs who build their own client base earn more, but that depends entirely on how many clients they keep. The business training in the course is aimed at that second problem, because getting qualified and getting clients are two different skills. Our founders have hired over 500 PTs and built a £500k/year fitness business, and that is the part they teach.",
+    a: "It varies, and we will not give you a number that flatters the course. A PT working in a gym on an employed basis typically earns £20,000–£28,000 to start, rising with experience. Self-employed PTs who build their own client base earn more, but that depends entirely on how many clients they keep. The business training in the course is aimed at that second problem, because getting qualified and getting clients are two different skills. Our founders have hired over 500 PTs and built their own fitness business, and that is the part they teach.",
   },
   {
     q: "Why should I choose PT Launch Lab over a cheaper course?",
@@ -61,7 +61,7 @@ export default function FAQ() {
         </h2>
         <p className="text-soft/60 text-center text-base mb-12 max-w-xl mx-auto">
           If you have a question that isn&apos;t here,{" "}
-          <a href="/book-call" className="text-gold hover:underline">book a free call</a>{" "}
+          <a href="/book-call" className="text-gold hover:underline">book a call</a>{" "}
           and we&apos;ll give you a straight answer.
         </p>
 

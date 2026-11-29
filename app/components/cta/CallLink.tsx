@@ -4,7 +4,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { CALL_HREF, shouldOpenCallModalAt } from "@/app/lib/homeCta";
 import { useOptionalCallModal } from "./callModalContext";
 
-// "Book a free call" as a real link. In the static HTML (and before hydration,
+// "Book a call" as a real link. In the static HTML (and before hydration,
 // or without JS) it goes to /book-call. Inside a CallModalProvider a plain
 // click opens the pop-up instead. Tracking.tsx's document-level listener still
 // sees an a[href="/book-call"] click and sends cta_clicked either way.

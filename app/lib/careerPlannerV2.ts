@@ -24,6 +24,38 @@ export type Band = "prime" | "strong" | "nurture";
 export interface PlannerAnswers {
   why: Why; job: Job; goal: Goal; timeframe: Timeframe; blocker: Blocker; blockerNote: string | null;
   hours: Hours; training: Training; region: string; town: string; payment: Payment;
+  /** Optional free text from the last question. Untrusted: render as text only, never as HTML or as an instruction. */
+  anythingElse?: string | null;
+}
+
+export const ANYTHING_ELSE_MAX = 500;
+
+/** Normalise the optional "anything else" box: control and bidi characters out, blank runs collapsed, length capped. Empty gives null. */
+export function cleanAnythingElse(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F​-‏‪-‮⁦-⁩]/g, " ")
+    .replace(/[ ]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, ANYTHING_ELSE_MAX)
+    .trim();
+  return s || null;
+}
+
+// Ad-to-page match. Meta ads send utm_content; the "Worth it?" family gets the
+// ad's own question as the H1, so the page continues what they just read. Any
+// other value (or none) keeps the default. Only these fixed strings are ever shown.
+export const DEFAULT_INTRO_HEADLINE = "Could personal training be your next career?";
+const INTRO_HEADLINES: [RegExp, string][] = [
+  [/^worthit30(_|$)/, "Is becoming a PT worth it after 30?"],
+  [/^worthitjob(_|$)/, "Is PT worth it with a full-time job?"],
+  [/^worthit(_|$)/, "Is becoming a PT actually worth it?"],
+];
+export function introHeadlineFor(utmContent: unknown): string {
+  const v = typeof utmContent === "string" ? utmContent.trim().toLowerCase() : "";
+  return INTRO_HEADLINES.find(([re]) => re.test(v))?.[1] ?? DEFAULT_INTRO_HEADLINE;
 }
 
 // Planner leads get the 14-day email sequence and the nurture, so the box must
@@ -119,7 +151,7 @@ const CONCERN: Record<Blocker, { title: string; answer: string }> = {
   confidence: { title: "Whether you'd be good enough", answer: "You're not on your own. A personal tutor supports you throughout, and assessments can be resubmitted until your tutor is happy." },
   clients: { title: "Finding clients once you're qualified", answer: "That's what the business mentorship is for: working out who you want to coach, how you'll reach them, and what to offer. See what's included below." },
   where_to_start: { title: "Knowing where to start", answer: "This plan is the start. The next step is below, and you can talk it through with us first if you'd rather." },
-  other: { title: "Something else", answer: "Book a 15-minute call and tell us what's on your mind. If it's not right for you, we'll say so." },
+  other: { title: "Something else", answer: "Book a 30-minute call and tell us what's on your mind. If it's not right for you, we'll say so." },
 };
 const PAYMENT_LINE: Record<Payment, string> = {
   full: "You said you'd most likely pay in full.",
@@ -129,7 +161,7 @@ const PAYMENT_LINE: Record<Payment, string> = {
 };
 const BTN = {
   start: { label: "Start now", href: "/enrol" },
-  call: { label: "Book a 15-minute call", href: "/book-call" },
+  call: { label: "Book a 30-minute call", href: "/book-call" },
   course: { label: "See what the course covers", href: "/courses" },
   notReady: { label: "Not ready yet", href: "/courses" },
 };

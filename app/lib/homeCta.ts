@@ -13,7 +13,7 @@ export function callSuccessMessage(first: string): string {
   return `Thanks ${first}, we'll call you today from ${CALLER_DISPLAY}. Save it so you know it's us.`;
 }
 
-/** Where every "Book a free call" control points. Without JS (or without a
+/** Where every "Book a call" control points. Without JS (or without a
  *  CallModalProvider on the page) the link simply navigates here. */
 export const CALL_HREF = "/book-call";
 
@@ -23,7 +23,7 @@ export function shouldOpenCallModal(e: { button: number; metaKey: boolean; ctrlK
   return !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
-/** Routes where "Book a free call" must navigate instead of opening the pop-up:
+/** Routes where "Book a call" must navigate instead of opening the pop-up:
  *  /book-call has its own Calendly booking, /enrol/success is a customer who has just paid. */
 export const NO_POPUP_PATHS = ["/book-call", "/enrol/success"];
 
@@ -44,7 +44,7 @@ export type GaEvent = { name: string; params: Record<string, string> };
  *  GA4 key events and reports keep counting (cfd1cd9 FinalCTA.tsx and
  *  ConversionSection.tsx). */
 export const LEGACY_EVENTS = {
-  /** FinalCTA "Discover Your Pathway" (/book-call) → home-final "Book a free call". */
+  /** FinalCTA "Discover Your Pathway" (/book-call) → home-final "Book a call". */
   finalCall: { name: "book_call_click", params: { location: "final_cta" } },
   /** FinalCTA "Start Today" (/enrol) → home-final "Enrol now". */
   finalEnrol: { name: "enrol_click", params: { location: "final_cta" } },
@@ -52,7 +52,7 @@ export const LEGACY_EVENTS = {
   pricingFull: { name: "enrol_click", params: { method: "full" } },
   /** ConversionSection "Start Paying Monthly" (method deposit) → PriceBlock "Prefer 10 monthly payments…" link. */
   pricingMonthly: { name: "enrol_click", params: { method: "deposit" } },
-  /** ConversionSection "book a call" link → PriceBlock "Not sure? Book a free call". */
+  /** ConversionSection "book a call" link → PriceBlock "Not sure? Book a call". */
   pricingCall: { name: "book_call_click", params: { location: "conversion_section" } },
 } as const satisfies Record<string, GaEvent>;
 

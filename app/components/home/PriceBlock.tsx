@@ -122,7 +122,7 @@ export default function PriceBlock({
             onClick={() => track("call", LEGACY_EVENTS.pricingCall)}
             className="inline-flex items-center gap-2 text-gold font-semibold hover:underline underline-offset-4"
           >
-            Not sure? Book a free call →
+            Not sure? Book a call →
           </CallLink>
         </div>
       </div>

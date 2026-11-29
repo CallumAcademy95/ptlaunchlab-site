@@ -29,7 +29,7 @@ const comparisonRows = [
   { other: "No gym connections",                            us: "Active gym partnership network across the UK" },
   { other: "No business training",                          us: "Business, marketing & income systems built in" },
   { other: "Taught by lecturers, not practitioners",        us: "Taught by gym owners who've hired 500+ PTs" },
-  { other: "You figure out clients on your own",            us: "Mentored by Ryan & team — £500K revenue built" },
+  { other: "You figure out clients on your own",            us: "Mentored by Ryan & team, who run their own PT business" },
 ];
 
 const howItWorksSteps = [
@@ -47,12 +47,12 @@ const features = [
   { icon: "💼", title: "Business training built in",        body: "How to get clients, price yourself, market your services, and build recurring income. The part that decides whether you actually earn from it.",                          badge: null },
   { icon: "👤", title: "Your own personal tutor",           body: "They know your name, where you're at, and what you need next. Direct support whenever you need it — not a ticket system.",                            badge: "Included" },
   { icon: "🏋️", title: "Guaranteed gym introduction",          body: "Once you qualify, we approach at least one gym on your behalf: either with a gym in our partner network, or with a gym local to you that we approach on your behalf. We've hired 500+ PTs ourselves, so we know what gets you through the door.",           badge: "Guaranteed" },
-  { icon: "🎯", title: "Mentorship from Ryan & the team",   body: "Direct access to the people who built Ultimate Shred to £500K+ revenue. Real mentorship on getting clients, pricing, and staying profitable.",        badge: "Exclusive" },
+  { icon: "🎯", title: "Mentorship from Ryan & the team",   body: "Direct access to the people who built and run Ultimate Shred. Real mentorship on getting clients, pricing, and staying profitable.",        badge: "Exclusive" },
 ];
 
 const founderStats = [
   { value: "500+",   label: "PTs personally\nhired by our team" },
-  { value: "£500K+", label: "Revenue built as\nindependent PTs" },
+  { value: "L2 + L3", label: "NCFE qualifications,\nOfqual-regulated" },
   { value: "30+",    label: "Years combined\nindustry experience" },
   { value: "100s",   label: "Students\nsuccessfully qualified" },
 ];
@@ -170,7 +170,7 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
             Enrol now
           </a>
           <CallLink source={TOPBAR_SOURCE} onClick={() => trackTopbar("call")} className="px-3 sm:px-4 py-2 rounded-full border border-white/20 text-xs sm:text-sm font-semibold text-white whitespace-nowrap hover:bg-white/10 transition-all">
-            Book a free call
+            Book a call
           </CallLink>
         </nav>
         <div className="hidden md:flex justify-end">
@@ -261,7 +261,7 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
                 { icon: "🏋️", title: "We run real gyms", body: "Ultimate Shred is a gym we built from the ground up. We know what a gym floor looks like, what a PT shift feels like, and what gym owners actually need from their trainers." },
                 { icon: "👥", title: "We hire real PTs", body: "Over 500 personal trainers have been hired through our network. We've seen every CV, every interview, every first session. We've seen what works and what doesn't — and we've built the course around it." },
                 { icon: "🤝", title: "We have real gym partnerships", body: "When you graduate, we don't just give you a certificate and wish you luck. We approach at least one gym on your behalf: either with a gym in our partner network, or with a gym local to you that we approach on your behalf." },
-                { icon: "💰", title: "We've built the income ourselves", body: "Callum, Miles, and Ryan built Ultimate Shred to £500K+ in revenue as independent personal trainers. The business training we give you isn't theory — it's the exact playbook we used." },
+                { icon: "💰", title: "We've built the business ourselves", body: "Callum, Miles, and Ryan built Ultimate Shred as independent personal trainers. The business training we give you isn't theory — it's the playbook we used." },
               ].map((item) => (
                 <div key={item.title} className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-[#F5C518]/10 border border-[#F5C518]/30 flex items-center justify-center text-xl shrink-0">
@@ -307,49 +307,6 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
             <p className="text-[#8CA3BF] text-base mb-6">You&apos;re getting a pathway into the fitness industry.</p>
             <a href="/enrol" className="inline-block px-10 py-4 rounded-full bg-[#F5C518] text-[#072B4A] font-bold text-base hover:brightness-110 transition-all shadow-lg shadow-[#F5C518]/20">
               Apply Now — See If This Is Right For You →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ── VIDEO ─────────────────────────────────────────────── */}
-      <section className="bg-[#072B4A] py-20">
-        <div className="max-w-4xl mx-auto px-6">
-          <p className="text-[#F5C518] text-xs font-semibold tracking-widest uppercase text-center mb-4">Hear it from us</p>
-          <h2 className="text-3xl md:text-4xl font-bold text-white text-center leading-tight mb-3">
-            Why so many new PTs don't last —
-            <br />
-            <span className="text-[#F5C518]">and exactly how we fix it.</span>
-          </h2>
-          <p className="text-[#8CA3BF] text-center text-base mb-10 max-w-2xl mx-auto">
-            Callum, Miles, and Ryan explain what gyms actually look for, and how this course is built around it. Watch this before you decide.
-          </p>
-          <div className="relative rounded-2xl overflow-hidden border border-[#3B82F6]/25 shadow-2xl shadow-[#3B82F6]/10 aspect-video mb-8">
-            <iframe
-              src="https://www.youtube.com/embed/0rhp9fkBFsU"
-              title="Why PT Launch Lab — from the founders"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full absolute inset-0"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-            {[
-              { quote: "Getting qualified and getting clients are two different skills.", highlight: true },
-              { quote: "We've hired over 500 PTs. We know exactly what gyms want.", highlight: false },
-              { quote: "We give you the playbook — not just the qualification.", highlight: false },
-            ].map((q) => (
-              <div key={q.quote} className={`rounded-xl p-5 border text-sm leading-relaxed text-center ${q.highlight ? "bg-[#F5C518]/10 border-[#F5C518]/40 text-white font-semibold" : "bg-[#0D3559] border-[#3B82F6]/20 text-[#8CA3BF]"}`}>
-                &ldquo;{q.quote}&rdquo;
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="/enrol" className="px-8 py-4 rounded-full bg-[#F5C518] text-[#072B4A] font-bold text-base hover:brightness-110 transition-all shadow-lg shadow-[#F5C518]/20 text-center">
-              I&apos;m Ready — Enrol Now →
-            </a>
-            <a href="/book-call" className="px-8 py-4 rounded-full border-2 border-white/40 text-white font-semibold text-base hover:bg-white/10 transition-all text-center">
-              Book a Free Call First
             </a>
           </div>
         </div>
@@ -667,7 +624,7 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
           <div className="text-center mt-10">
             <p className="text-[#8CA3BF] text-sm mb-4">Still got questions?</p>
             <a href="/book-call" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-[#3B82F6]/40 text-white font-semibold text-sm hover:border-[#F5C518] hover:text-[#F5C518] transition-all">
-              Book a free call and ask us directly →
+              Book a call and ask us directly →
             </a>
           </div>
         </div>
@@ -698,7 +655,7 @@ export default function FunnelClient({ hero, pricing }: { hero: ReactNode; prici
               Apply Now →
             </a>
             <a href="/book-call" className="px-10 py-4 rounded-full border-2 border-white/60 text-white font-semibold text-base hover:bg-white/10 transition-all">
-              Book a Free Call First
+              Book a Call First
             </a>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-blue-200/50 text-xs">

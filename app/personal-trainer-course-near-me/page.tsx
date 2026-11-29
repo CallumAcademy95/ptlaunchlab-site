@@ -141,8 +141,8 @@ export default function Page() {
 
             <MidContentCTA
               headline="Not sure it'll work where you live?"
-              body="Book a free 15-minute call. Tell us where you are and what you do now, and we'll tell you honestly how the course and the gym introduction would work for you."
-              ctaText="Book a Free Call →"
+              body="Book a 30-minute call. Tell us where you are and what you do now, and we'll tell you honestly how the course and the gym introduction would work for you."
+              ctaText="Book a Call →"
               ctaHref="/book-call"
             />
 

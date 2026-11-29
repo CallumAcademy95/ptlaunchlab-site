@@ -4,7 +4,7 @@ import Image from "next/image";
 import { trackEvent } from "@/app/lib/gtag";
 import CallLink from "@/app/components/cta/CallLink";
 
-// The site's two points of sale. "Book a free call" is a link to /book-call
+// The site's two points of sale. "Book a call" is a link to /book-call
 // on every page; the <CallModalProvider> is site-wide (app/layout.tsx), so a
 // plain click opens the call pop-up, except on /book-call and /enrol/success.
 function NavCallButton({ className, onDone }: { className: string; onDone?: () => void }) {
@@ -17,7 +17,7 @@ function NavCallButton({ className, onDone }: { className: string; onDone?: () =
         onDone?.();
       }}
     >
-      Book a free call
+      Book a call
     </CallLink>
   );
 }

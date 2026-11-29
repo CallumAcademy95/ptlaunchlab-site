@@ -54,8 +54,8 @@ Write Email 1 of 3 in a nurture sequence. This email:
 - Feels personal, not like a newsletter. Like Miles is talking directly to them
 - Acknowledges what they said in the quiz and their motivations and fears
 - Reinforces why the ${path.title} path is right for them specifically
-- Briefly explains what PT Launch Lab does and why it's different (mentorship plus qualification plus a guaranteed gym introduction, built by PTs who've done £500K independently)
-- End with a natural sentence directing them to the two buttons below the email: one to watch the free 90 Day PT Plan on YouTube, one to book a free strategy call. Do not write out any URLs. Just reference them naturally as "the buttons below" or "the links below".
+- Briefly explains what PT Launch Lab does and why it's different (mentorship plus qualification plus a guaranteed gym introduction, built by PTs who built their own fitness business; never quote revenue or income figures)
+- End with a natural sentence directing them to the two buttons below the email: one to watch the free 90 Day PT Plan on YouTube, one to book a strategy call. Do not write out any URLs. Just reference them naturally as "the buttons below" or "the links below".
 - Ends with a personal sign-off from Miles
 
 IMPORTANT WRITING RULES:
@@ -93,7 +93,7 @@ Body: plain paragraphs separated by blank lines. No HTML. No dashes of any kind.
 
 This email lands on Day 4. It is the direct ask. It should:
 - Open acknowledging they have had a few days to think about it
-- Be honest: the call is 15 minutes, it is free, there is no pressure to do anything
+- Be honest: the call is 30 minutes, there is no pressure to do anything
 - Tell them exactly what happens on the call: we look at where they are, where they want to be, and whether we are the right fit to help. If we are not, we will say so.
 - Address the most likely objection for their path (${path.fear}) directly and briefly
 - End by pointing them to the two buttons below the email: the free 90 Day PT Plan video and the strategy call. Do not write out any URLs. Just say something like "both links are below".
@@ -146,7 +146,7 @@ Body: plain paragraphs separated by blank lines. No HTML. No dashes of any kind.
         </a>
         <a href="${CALL_URL}"
           style="display: block; text-align: center; background: #072B4A; color: #ffffff; font-weight: bold; padding: 16px 24px; border-radius: 50px; text-decoration: none; font-size: 15px;">
-          Book a Free Strategy Call
+          Book a Strategy Call
         </a>
       </div>
 

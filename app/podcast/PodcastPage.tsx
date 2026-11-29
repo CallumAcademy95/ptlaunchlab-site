@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
+import PodcastListenLink from "../components/PodcastListenLink";
+import { START_HERE_SLUG, spotifyUrlFor } from "../lib/podcastTracking";
 import { useState } from "react";
 
 export type Episode = {
@@ -33,6 +35,7 @@ type Props = {
 
 export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl, youtubeUrl, rssUrl }: Props) {
   const [active, setActive] = useState("all");
+  const startHere = episodes.find((e) => e.slug === START_HERE_SLUG);
 
   const filtered =
     active === "all" ? episodes : episodes.filter((e) => e.category === active);
@@ -63,11 +66,12 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
               Listen / Watch
             </p>
             <div className="flex flex-wrap gap-3 justify-center mb-6">
-              <a
+              <PodcastListenLink
                 href={spotifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Listen on Spotify"
+                platform="spotify"
+                episode="show"
+                placement="podcast_hero"
+                ariaLabel="Listen on Spotify"
                 className="inline-flex items-center hover:brightness-110 transition-all"
               >
                 {/* Official Spotify "Listen on" badge — must not be modified per Spotify brand guidelines */}
@@ -78,53 +82,99 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
                   height={40}
                   unoptimized
                 />
-              </a>
-              <a
+              </PodcastListenLink>
+              <PodcastListenLink
                 href={youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Watch on YouTube"
+                platform="youtube"
+                episode="show"
+                placement="podcast_hero"
+                ariaLabel="Watch on YouTube"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FF0000] text-white font-bold text-sm hover:brightness-110 transition-all"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                 </svg>
                 YouTube
-              </a>
-              <a
+              </PodcastListenLink>
+              <PodcastListenLink
                 href={appleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Listen on Apple Podcasts"
+                platform="apple"
+                episode="show"
+                placement="podcast_hero"
+                ariaLabel="Listen on Apple Podcasts"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#822CEC] to-[#D444F1] text-white font-bold text-sm hover:brightness-110 transition-all"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 4.5a3 3 0 110 6 3 3 0 010-6zM6.7 17.4c0-3.5 5.3-3.5 5.3-3.5s5.3 0 5.3 3.5c0 1-1 1.6-2.5 1.6-1 0-1.7-.5-2.8-.5s-1.8.5-2.8.5c-1.5 0-2.5-.6-2.5-1.6z" />
                 </svg>
                 Apple Podcasts
-              </a>
-              <a
+              </PodcastListenLink>
+              <PodcastListenLink
                 href={amazonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Listen on Amazon Music"
+                platform="amazon"
+                episode="show"
+                placement="podcast_hero"
+                ariaLabel="Listen on Amazon Music"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25D1DA] text-deep font-bold text-sm hover:brightness-110 transition-all"
               >
                 Amazon Music
-              </a>
-              <a
+              </PodcastListenLink>
+              <PodcastListenLink
                 href={rssUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="RSS feed"
+                platform="rss"
+                episode="show"
+                placement="podcast_hero"
+                ariaLabel="RSS feed"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gold/40 text-gold font-semibold text-sm hover:bg-gold hover:text-deep transition-all"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20A2.18 2.18 0 0 1 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z" />
                 </svg>
                 RSS
-              </a>
+              </PodcastListenLink>
             </div>
+
+            {/* START HERE — one recommended first episode, so a new visitor
+                (e.g. from the podcast ad) knows what to press. */}
+            {startHere && (
+              <div className="max-w-2xl mx-auto mb-8 text-left bg-card border border-gold/30 rounded-2xl overflow-hidden sm:flex">
+                <a href={`/podcast/${startHere.slug}`} className="relative block sm:w-56 shrink-0 aspect-video sm:aspect-auto bg-base">
+                  <Image
+                    src={`https://i.ytimg.com/vi/${startHere.id}/hqdefault.jpg`}
+                    alt={startHere.title}
+                    fill
+                    className="object-cover"
+                  />
+                </a>
+                <div className="p-5">
+                  <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-2">New here? Start with this one</p>
+                  <a href={`/podcast/${startHere.slug}`} className="block font-display font-bold text-lg text-white leading-snug hover:text-gold transition-colors mb-2">
+                    {startHere.title}
+                  </a>
+                  <p className="text-soft/60 text-sm mb-4">{startHere.desc}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <PodcastListenLink
+                      href={`https://www.youtube.com/watch?v=${startHere.id}`}
+                      platform="youtube"
+                      episode={startHere.slug}
+                      placement="podcast_start_here"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF0000] text-white font-bold text-xs hover:brightness-110 transition-all"
+                    >
+                      Watch on YouTube
+                    </PodcastListenLink>
+                    <PodcastListenLink
+                      href={spotifyUrlFor(startHere.slug, spotifyUrl)}
+                      platform="spotify"
+                      episode={startHere.slug}
+                      placement="podcast_start_here"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1DB954] text-black font-bold text-xs hover:brightness-110 transition-all"
+                    >
+                      Listen on Spotify
+                    </PodcastListenLink>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
               <a
@@ -243,7 +293,7 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
               Ready to write your own story?
             </h2>
             <p className="text-soft/60 text-lg mb-8">
-              Every person on this podcast started where you are now. Book a free call and find out if PT Launch Lab is the right next step for you.
+              Every person on this podcast started where you are now. Book a call and find out if PT Launch Lab is the right next step for you.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
