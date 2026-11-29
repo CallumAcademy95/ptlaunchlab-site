@@ -5,6 +5,7 @@
 // away still lands). Leads Central reads the choice to decide its follow-up.
 import { useEffect, useMemo, useRef, useState } from "react";
 import BookingFlow from "@/app/book/BookingFlow";
+import ClickToPlay from "@/app/components/ClickToPlay";
 import { CALL_TYPES } from "@/app/lib/booking/callTypes";
 import { WHATSAPP_LINK } from "@/app/lib/contactDetails";
 import { COURSE_PRICE_LABEL, MONTHLY_PLAN_LABEL } from "@/app/lib/pricing";
@@ -163,7 +164,19 @@ export default function NextStep({ plan, answers, lead, nextToken }: {
         </div>
 
         {booking && (
-          <div className="mt-5" id="ns-booking" ref={bookingRef}>
+          <div className="mt-5 scroll-mt-24" id="ns-booking" ref={bookingRef}>
+            {/* Callum's book-a-call video: thanks them for the form and says "book below",
+                so it sits directly above the calendar. */}
+            <div className="mb-5">
+              <ClickToPlay
+                source={{ kind: "file", src: "/video/book-call-vsl-1080.mp4", srcSmall: "/video/book-call-vsl-720.mp4" }}
+                poster="/video/book-call-vsl-poster.jpg"
+                title="How a call with PT Launch Lab works"
+                label="75 sec · sound on"
+                trackAs="planner_book_call_vsl"
+                metaEvent="VSLPlay"
+              />
+            </div>
             <BookingFlow
               callType="consultation"
               questions={CALL_TYPES.consultation.questions}

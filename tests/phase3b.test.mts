@@ -227,7 +227,7 @@ test("/funnel client: top bar is Enrol now + CallLink, prospectus modal kept, no
   assert.match(f, /^["']use client["']/m);
   const bar = f.slice(f.indexOf("STICKY TOP BAR"), f.indexOf("{hero}"));
   assert.match(bar, />\s*Enrol now\s*</);
-  assert.match(bar, /<CallLink[\s\S]*?>\s*Book a free call\s*<\/CallLink>/);
+  assert.match(bar, /<CallLink[\s\S]*?>\s*Book a call\s*<\/CallLink>/);
   assert.ok(f.indexOf("{hero}") > -1 && f.indexOf("{pricing}") > f.indexOf("{hero}"), "hero and pricing slots");
   assert.match(f, /PROSPECTUS MODAL/);
   assert.match(f, /<LeadForm[\s\S]*?intent="prospectus"[\s\S]*?source="funnel_prospectus_modal"/);
