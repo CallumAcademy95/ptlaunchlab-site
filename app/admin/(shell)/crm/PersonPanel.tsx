@@ -42,6 +42,9 @@ import { QualifiedToggle } from "./ClientBits";
 import { ReplyBox } from "./ReplyBox";
 import { MessageBody } from "./MessageBody";
 import { MessageMedia } from "./MessageMedia";
+import { loadWinsForEmail } from "@/app/lib/wins/data";
+import { formatGbp } from "@/app/lib/coursePlan";
+import { WinEditor } from "./wins/WinsClient";
 
 // One person: who they are, who is in charge of the conversation, what was
 // said, and what we know about them.
@@ -165,6 +168,7 @@ export async function PersonPanel({ id }: { id: string }) {
   const intentLabel = (i: string | null) => (i ? ((INTENT_LABEL as Record<string, string>)[i] ?? i) : "—");
 
   const requestOverdue = callRequest ? callRequestOverdue(callRequest, now) : false;
+  const wins = await loadWinsForEmail(p.email);
 
   return (
     <div className="space-y-4">
@@ -344,6 +348,17 @@ export async function PersonPanel({ id }: { id: string }) {
           )}
         </Card>
       )}
+
+      {wins.map((w) => (
+        <Card key={w.id} className="p-4">
+          <SectionTitle hint={`Bought ${new Date(w.paid_at).toLocaleDateString("en-GB")} · ${formatGbp(w.amount_pence)} · ${w.plan}. Totals on the Wins page count confirmed buyers only.`}>
+            How they bought {w.confirmed_at ? "" : "(to review)"}
+          </SectionTitle>
+          <div className="mt-3">
+            <WinEditor win={{ id: w.id, source: w.source, barriers: w.barriers ?? [], methods: w.methods ?? [], turning_point: w.turning_point, notes: w.notes, confirmed_at: w.confirmed_at, suggested: w.suggested ?? { source: null, methods: [] } }} />
+          </div>
+        </Card>
+      ))}
 
       {/* Details */}
       <Card className="p-4">

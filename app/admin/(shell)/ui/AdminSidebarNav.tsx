@@ -14,6 +14,7 @@ import {
   Phone,
   Send,
   Users,
+  Trophy,
 } from "lucide-react";
 import { ADMIN_NAV, isActiveItem } from "../nav";
 
@@ -26,6 +27,7 @@ import { ADMIN_NAV, isActiveItem } from "../nav";
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   building: Building2,
   calendar: CalendarDays,
+  trophy: Trophy,
   gift: Gift,
   chart: BarChart3,
   message: MessageSquare,
