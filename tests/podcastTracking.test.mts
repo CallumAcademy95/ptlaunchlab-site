@@ -16,6 +16,7 @@ import {
   spotifyUrlFor,
   youTubeEmbedUrl,
   START_HERE_SLUG,
+  FEATURED_SLUGS,
   SPOTIFY_EPISODES,
 } from "../app/lib/podcastTracking.ts";
 
@@ -93,9 +94,52 @@ test("episode page: embed is tracked, Spotify goes to the episode", () => {
   assert.match(s, /href=\{spotifyUrlFor\(slug, SPOTIFY_SHOW_URL\)\}/);
 });
 
-test("/podcast has a Start here episode that exists", () => {
+test("/podcast plays the Start here episode in the hero, and it exists", () => {
   const s = src("app/podcast/PodcastPage.tsx");
-  assert.match(s, /New here\? Start with this one/);
-  assert.match(s, /placement="podcast_start_here"/);
+  assert.match(s, /Start here: Gemma/);
+  assert.match(s, /<PodcastEmbed videoId=\{startHere\.id\} episode=\{startHere\.slug\}[^>]*placement="podcast_hero" eager/);
+  // The player comes before any other section: it is the first-screen action.
+  assert.ok(s.indexOf("<PodcastEmbed") < s.indexOf("SIX TO START WITH"), "player sits in the hero");
   assert.match(src("app/podcast/page.tsx"), new RegExp(`slug: "${START_HERE_SLUG}"`));
+});
+
+test("/podcast shows six featured episodes, all real, the rest folded but still in the HTML", () => {
+  assert.equal(FEATURED_SLUGS.length, 6);
+  assert.equal(new Set(FEATURED_SLUGS).size, 6, "no duplicates");
+  const list = src("app/podcast/page.tsx");
+  for (const slug of FEATURED_SLUGS) assert.match(list, new RegExp(`slug: "${slug}"`), `featured slug missing: ${slug}`);
+  assert.ok(!FEATURED_SLUGS.includes(START_HERE_SLUG as never), "hero episode is not repeated in the six");
+  const s = src("app/podcast/PodcastPage.tsx");
+  assert.match(s, /<details[^>]*>/, "archive uses <details> so links render server-side");
+  assert.match(s, /View all \{episodes\.length\} episodes/);
+});
+
+test("episode cards fire podcast_episode_select, kept apart from listens and plays", () => {
+  const c = src("app/components/PodcastEpisodeLink.tsx");
+  assert.match(c, /^"use client"/);
+  assert.match(c, /trackEvent\(SELECT_EVENT, params\)/);
+  assert.match(c, /fbq\("trackCustom", SELECT_META_EVENT, params\)/);
+  const lib = src("app/lib/podcastTracking.ts");
+  assert.match(lib, /SELECT_EVENT = "podcast_episode_select"/);
+  assert.match(lib, /SELECT_META_EVENT = "PodcastEpisodeSelect"/);
+  const s = src("app/podcast/PodcastPage.tsx");
+  assert.doesNotMatch(s, /<a\b[^>]*href=\{`\/podcast\/\$\{/, "episode links go through PodcastEpisodeLink");
+  assert.match(s, /<PodcastEpisodeLink/);
+});
+
+test("episode page: player is in the first screen, above the platform buttons", () => {
+  const s = src("app/podcast/[slug]/page.tsx");
+  const embed = s.indexOf("<PodcastEmbed");
+  assert.ok(embed > s.indexOf("{meta.title}") && embed < s.indexOf('placement="episode_header"'), "player between title and buttons");
+});
+
+test("PodcastEmbed sends its placement with podcast_play", () => {
+  const c = src("app/components/PodcastEmbed.tsx");
+  assert.match(c, /placement = "episode_embed"/);
+  assert.match(c, /\{ platform: "youtube_embed", episode, placement \}/);
+});
+
+test("cookie banner is compact on phones", () => {
+  const css = src("app/globals.css");
+  assert.match(css, /@media \(max-width: 640px\) \{\s*\.cky-consent-container\.cky-banner-bottom/);
 });
