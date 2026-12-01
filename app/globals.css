@@ -81,3 +81,23 @@ body::after {
 .animate-delay-500  { animation-delay: 0.50s; }
 .animate-scroll-x   { animation: scrollX 40s linear infinite; }
 .animate-scroll-x:hover { animation-play-state: paused; }
+
+/* CookieYes banner on phones: compact card at the bottom instead of a bar that
+   covers ~42% of the screen (it hid the podcast Listen buttons for every ad
+   visitor). CookieYes injects its own styles at runtime, hence !important.
+   Wording and buttons come from the CookieYes dashboard; this only changes size. */
+@media (max-width: 640px) {
+  .cky-consent-container.cky-banner-bottom { left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto !important; }
+  .cky-consent-container .cky-consent-bar { padding: 12px 14px 8px !important; border-radius: 14px !important; }
+  .cky-consent-container .cky-notice .cky-title { font-size: 15px !important; line-height: 1.3 !important; margin: 0 0 4px !important; }
+  .cky-consent-container .cky-notice-des,
+  .cky-consent-container .cky-notice-des * { font-size: 12.5px !important; line-height: 1.4 !important; }
+  .cky-consent-container .cky-notice-des { max-height: 54px !important; overflow-y: auto !important; }
+  .cky-consent-container .cky-notice-content-wrapper { padding: 2px 0 8px !important; }
+  .cky-consent-container .cky-notice .cky-title,
+  .cky-consent-container .cky-notice-des,
+  .cky-consent-container .cky-notice-btn-wrapper { padding-left: 0 !important; padding-right: 0 !important; }
+  .cky-consent-container .cky-notice-btn-wrapper { display: flex !important; flex-direction: row-reverse !important; gap: 8px !important; margin-top: 10px !important; }
+  .cky-consent-container .cky-notice-btn-wrapper .cky-btn { flex: 1 1 0 !important; margin: 0 !important; padding: 9px 8px !important; font-size: 14px !important; min-height: 40px !important; }
+  .cky-consent-container .cky-notice-group { gap: 0 !important; }
+}

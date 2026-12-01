@@ -196,7 +196,7 @@ export default async function EpisodePage({
       <main className="pt-[72px]">
 
         {/* HERO */}
-        <section className="bg-base py-14 md:py-20 px-6 relative overflow-hidden">
+        <section className="bg-base pt-6 pb-10 md:py-20 px-5 md:px-6 relative overflow-hidden border-b border-blue/15">
           <div className="absolute -left-48 top-0 w-[500px] h-[500px] rounded-full bg-gold opacity-[0.04] blur-3xl pointer-events-none" />
           <div className="relative max-w-4xl mx-auto">
             <Link href="/podcast" className="text-gold text-xs font-semibold tracking-widest uppercase mb-4 inline-block hover:underline">
@@ -215,9 +215,14 @@ export default async function EpisodePage({
               <span>·</span>
               <span>{meta.wordCount.toLocaleString()} words</span>
             </div>
-            <h1 className="font-display font-extrabold text-3xl md:text-5xl text-white leading-tight tracking-tight mb-6">
+            <h1 className="font-display font-extrabold text-2xl md:text-5xl text-white leading-tight tracking-tight mb-4 md:mb-6">
               {meta.title}
             </h1>
+            {/* Player in the first screen: the Gemma ad lands here, so the
+                first thing on a phone is something to press play on. */}
+            <div className="aspect-video rounded-2xl overflow-hidden border border-white/[0.07] bg-card mb-5">
+              <PodcastEmbed videoId={meta.id} episode={slug} title={meta.title} eager />
+            </div>
             <div className="flex flex-wrap gap-3 mb-2">
               <PodcastListenLink
                 href={ytUrl}
@@ -259,15 +264,6 @@ export default async function EpisodePage({
               >
                 Amazon Music
               </PodcastListenLink>
-            </div>
-          </div>
-        </section>
-
-        {/* VIDEO EMBED */}
-        <section className="bg-surface py-10 px-6 border-y border-blue/15">
-          <div className="max-w-4xl mx-auto">
-            <div className="aspect-video rounded-2xl overflow-hidden border border-white/[0.07] bg-card">
-              <PodcastEmbed videoId={meta.id} episode={slug} title={meta.title} />
             </div>
           </div>
         </section>

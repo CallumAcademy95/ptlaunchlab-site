@@ -4,8 +4,11 @@
 //
 // GA4:  podcast_listen_click {platform, episode, placement}
 //       podcast_play         {platform: "youtube_embed", episode, placement}
-// Meta: PodcastListenClick / PodcastPlay (trackCustom, same fields) — the
-//       source events for the "Podcast listen-clickers" custom audience.
+//       podcast_episode_select {episode, placement}
+// Meta: PodcastListenClick / PodcastPlay / PodcastEpisodeSelect (trackCustom,
+//       same fields). Kept as three separate signals, weakest first:
+//       select (opened an episode page) < listen click (left for a platform)
+//       and play (started the embedded player on our site).
 
 export type ListenPlatform = "youtube" | "spotify" | "apple" | "amazon" | "rss";
 
@@ -13,6 +16,8 @@ export const LISTEN_EVENT = "podcast_listen_click";
 export const LISTEN_META_EVENT = "PodcastListenClick";
 export const PLAY_EVENT = "podcast_play";
 export const PLAY_META_EVENT = "PodcastPlay";
+export const SELECT_EVENT = "podcast_episode_select";
+export const SELECT_META_EVENT = "PodcastEpisodeSelect";
 
 /** `episode` is the episode slug, or "show" for show-level links. */
 export function listenParams(platform: ListenPlatform, episode: string, placement: string) {
@@ -22,6 +27,17 @@ export function listenParams(platform: ListenPlatform, episode: string, placemen
 /** The recommended first episode on /podcast: a career-change story, the
  * listener this show exists for. */
 export const START_HERE_SLUG = "how-gemma-left-her-corporate-job-to-become-a-personal-trainer";
+
+/** The six episodes /podcast shows first, for someone thinking about becoming
+ * a PT. Everything else sits behind "View all episodes". Order = display order. */
+export const FEATURED_SLUGS = [
+  "is-becoming-a-personal-trainer-still-worth-it-the-honest-answer",
+  "3-things-i-wish-i-knew-before-becoming-a-personal-trainer-luke-mccarthy",
+  "from-architect-to-online-personal-trainer-quitting-a-career-to-coach",
+  "from-46-stone-to-qualified-personal-trainer-jack-atkinson",
+  "what-puregym-looks-for-when-hiring-personal-trainers-mac-livock",
+  "sick-of-the-9-5-how-to-build-a-fitness-career-you-actually-want",
+] as const;
 
 // Spotify episode pages, matched to site slugs by exact title (29 Nov 2026,
 // from the public show page, which lists only the latest ~12 episodes).

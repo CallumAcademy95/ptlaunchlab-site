@@ -11,7 +11,21 @@ import { PLAY_EVENT, PLAY_META_EVENT, isYouTubePlaying, youTubeEmbedUrl } from "
  * set after hydration, which reloads the iframe.) The first PLAYING state per page view
  * fires podcast_play (GA4) and PodcastPlay (Meta pixel, if consented).
  */
-export default function PodcastEmbed({ videoId, episode, title }: { videoId: string; episode: string; title: string }) {
+export default function PodcastEmbed({
+  videoId,
+  episode,
+  title,
+  placement = "episode_embed",
+  eager = false,
+}: {
+  videoId: string;
+  episode: string;
+  title: string;
+  /** Where the player sits, sent with podcast_play (e.g. "podcast_hero"). */
+  placement?: string;
+  /** Load straight away: for a player in the first screen. */
+  eager?: boolean;
+}) {
   const ref = useRef<HTMLIFrameElement>(null);
   const fired = useRef(false);
   const handshake = () => {
@@ -23,7 +37,7 @@ export default function PodcastEmbed({ videoId, episode, title }: { videoId: str
       if (fired.current || e.source !== ref.current?.contentWindow) return;
       if (!isYouTubePlaying(e.origin, e.data)) return;
       fired.current = true;
-      const params = { platform: "youtube_embed", episode, placement: "episode_embed" };
+      const params = { platform: "youtube_embed", episode, placement };
       trackEvent(PLAY_EVENT, params);
       try {
         if (typeof window.fbq === "function") window.fbq("trackCustom", PLAY_META_EVENT, params);
@@ -38,7 +52,7 @@ export default function PodcastEmbed({ videoId, episode, title }: { videoId: str
       timers.forEach((t) => window.clearTimeout(t));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [episode]);
+  }, [episode, placement]);
 
 
   return (
@@ -48,7 +62,7 @@ export default function PodcastEmbed({ videoId, episode, title }: { videoId: str
       title={title}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       onLoad={handshake}
       className="w-full h-full"
     />
