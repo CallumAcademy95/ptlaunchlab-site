@@ -32,8 +32,8 @@ const BRANDS: Record<string, GymBrand> = JSON.parse(
 );
 const REAL = Object.entries(BRANDS).filter(([slug]) => slug !== "demo");
 
-test("there are 13 real partner gyms", () => {
-  assert.equal(REAL.length, 13);
+test("there are 14 real partner gyms", () => {
+  assert.equal(REAL.length, 14);
 });
 
 test("every real gym has a location and a short adTown", () => {

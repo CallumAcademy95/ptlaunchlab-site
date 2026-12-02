@@ -109,6 +109,7 @@ const GYM_SLUG_BY_ROUTE: Record<string, string> = {
   "imperium-strength-academy": "imperium-strength",
   "ironwolf-gym": "ironwolf",
   "mclub-academy": "mclub",
+  "backstreet-dojo-academy": "backstreet-dojo",
   "mof-gym": "mof",
   "muscle-bound-academy": "muscle-bound",
   "muscle-makers-academy": "muscle-makers",

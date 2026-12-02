@@ -285,5 +285,25 @@
     ],
     "canonicalPath": "/mclub-academy",
     "logoHasAlpha": true
+  },
+  "backstreet-dojo": {
+    "gymName": "Backstreet Dojo",
+    "primaryColor": "#D10000",
+    "darkAccent": "#FF0000",
+    "heroBg": "#111111",
+    "sectionBg": "#1F1F1F",
+    "logoUrl": "/gym-logos/backstreet-dojo.png",
+    "promoCode": null,
+    "location": "Hanworth, West London",
+    "adTown": "Hanworth",
+    "siteUrl": "https://www.backstreetdojo.co.uk",
+    "heroSubline": "Train. Qualify. Earn.",
+    "heroHeadline": [
+      "Become a Qualified",
+      "Personal Trainer",
+      "At Backstreet Dojo"
+    ],
+    "canonicalPath": "/backstreet-dojo-academy",
+    "logoHasAlpha": true
   }
 }

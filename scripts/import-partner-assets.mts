@@ -43,6 +43,7 @@ const FOLDER_TO_SLUG: Record<string, string> = {
   "imperium-strength": "imperium-strength",
   "iron wolf": "ironwolf",
   "mclub": "mclub",
+  "backstreet-dojo": "backstreet-dojo",
   "ministry of fitness": "mof",
   "musclebound": "muscle-bound",
   "muscle-makers": "muscle-makers",
