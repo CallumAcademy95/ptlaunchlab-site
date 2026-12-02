@@ -42,6 +42,10 @@ export const gymPartners = [
   // Added 2026-10-22 on signing. Their own logo file is already white on
   // transparent, so src and mono are the same artwork at two sizes.
   { name: "M Club",                src: "/logos/mclub.png",               dark: true, lightTile: false, mono: "/logos/mono/mclub.png", monoSize: [300, 108] },
+  // Added 2026-12-02 on signing. Their round cobra badge has its own white
+  // disc, so src reads on navy as it is; mono keeps the red and black ink as
+  // white and drops the white disc.
+  { name: "Backstreet Dojo",       src: "/logos/backstreet-dojo.png",     dark: true, lightTile: false, mono: "/logos/mono/backstreet-dojo.png", monoSize: [108, 108] },
   // ⚠️ Superflex 2.0 Gym is also a partner in pp_partners (promo SUPERFLEXPT)
   // and still missing here, because no logo file exists anywhere in the repo.
   // Drop one at public/logos/superflex.png and add the row.
