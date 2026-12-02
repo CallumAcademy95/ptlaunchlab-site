@@ -6,7 +6,8 @@ import Footer from "../components/Footer";
 import PodcastListenLink from "../components/PodcastListenLink";
 import PodcastEpisodeLink from "../components/PodcastEpisodeLink";
 import PodcastEmbed from "../components/PodcastEmbed";
-import { FEATURED_SLUGS, START_HERE_SLUG, spotifyUrlFor } from "../lib/podcastTracking";
+import PodcastFollowButtons from "../components/PodcastFollowButtons";
+import { FEATURED_SLUGS, START_HERE_SLUG } from "../lib/podcastTracking";
 import { useState } from "react";
 
 export type Episode = {
@@ -48,40 +49,37 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
       <Nav />
       <main className="pt-[72px]">
 
-        {/* HERO: one question, one episode to play. Built for someone arriving
-            from a podcast ad on a phone: the player sits in the first screen. */}
-        <section className="bg-base pt-7 pb-10 md:py-16 px-5 md:px-6 relative overflow-hidden">
+        {/* HERO: follow the show. Built for someone arriving from a Meta ad on a
+            phone: heading and all three follow buttons sit in the first screen,
+            ordered for their device. Metric: listen clicks per page view. */}
+        <section className="bg-base pt-6 pb-10 md:py-16 px-5 md:px-6 relative overflow-hidden">
           <div className="absolute -left-48 top-0 w-[500px] h-[500px] rounded-full bg-gold opacity-[0.04] blur-3xl pointer-events-none" />
           <div className="relative max-w-3xl mx-auto text-center">
-            <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-3">
+            <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-2">
               The PT Launch Lab Podcast
             </p>
             <h1 className="font-display font-extrabold text-[2rem] leading-[1.05] md:text-5xl text-white tracking-tight text-balance mb-3">
-              Thinking about becoming a PT?
+              Thinking about becoming a PT? <span className="text-gold">Follow the podcast</span>
             </h1>
             <p className="text-base md:text-xl text-soft/70 leading-snug max-w-xl mx-auto mb-5">
-              Hear what it&apos;s really like from people who&apos;ve done it.
+              Honest chats with PTs and career changers about what the job is really like.
             </p>
 
+            <PodcastFollowButtons spotifyUrl={spotifyUrl} appleUrl={appleUrl} youtubeUrl={youtubeUrl} placement="podcast_hero_follow" />
+
+            {/* TASTER: one episode to try before following. */}
             {startHere && (
-              <div className="text-left">
+              <div className="text-left mt-10 md:mt-14">
                 <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-2">
-                  Start here: Gemma&apos;s story
+                  Not sure yet? Start with Gemma&apos;s story
                 </p>
                 <div className="aspect-video rounded-2xl overflow-hidden border border-gold/30 bg-card">
                   <PodcastEmbed videoId={startHere.id} episode={startHere.slug} title={startHere.title} placement="podcast_hero" eager />
                 </div>
-                <p className="mt-3 text-white font-semibold text-sm md:text-base leading-snug">
+                <p className="mt-3 mb-4 text-white font-semibold text-sm md:text-base leading-snug">
                   {startHere.title}
                 </p>
-                <p className="mt-2 text-sm text-soft/60">
-                  Or listen on{" "}
-                  <PodcastListenLink href={spotifyUrlFor(startHere.slug, spotifyUrl)} platform="spotify" episode={startHere.slug} placement="podcast_hero" className="text-white underline underline-offset-2 hover:text-gold">Spotify</PodcastListenLink>
-                  {" · "}
-                  <PodcastListenLink href={`https://www.youtube.com/watch?v=${startHere.id}`} platform="youtube" episode={startHere.slug} placement="podcast_hero" className="text-white underline underline-offset-2 hover:text-gold">YouTube</PodcastListenLink>
-                  {" · "}
-                  <PodcastListenLink href={appleUrl} platform="apple" episode="show" placement="podcast_hero" className="text-white underline underline-offset-2 hover:text-gold">Apple Podcasts</PodcastListenLink>
-                </p>
+                <PodcastFollowButtons spotifyUrl={spotifyUrl} appleUrl={appleUrl} youtubeUrl={youtubeUrl} placement="podcast_taster_follow" size="sm" />
               </div>
             )}
           </div>

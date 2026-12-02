@@ -15,6 +15,7 @@ export default function PodcastListenLink({
   platform,
   episode,
   placement,
+  position,
   className,
   style,
   ariaLabel,
@@ -24,13 +25,15 @@ export default function PodcastListenLink({
   platform: ListenPlatform;
   episode: string;
   placement: string;
+  /** 1-based slot in an ordered button row; sent with the event. */
+  position?: number;
   className?: string;
   style?: CSSProperties;
   ariaLabel?: string;
   children: ReactNode;
 }) {
   const onClick = () => {
-    const params = listenParams(platform, episode, placement);
+    const params = listenParams(platform, episode, placement, position);
     trackEvent(LISTEN_EVENT, params);
     try {
       if (typeof window.fbq === "function") window.fbq("trackCustom", LISTEN_META_EVENT, params);

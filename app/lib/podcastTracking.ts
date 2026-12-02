@@ -2,7 +2,7 @@
 // press play on the embedded episode. Pure pieces live here so they can be
 // unit-tested; the click/embed components fire them.
 //
-// GA4:  podcast_listen_click {platform, episode, placement}
+// GA4:  podcast_listen_click {platform, episode, placement, position?}
 //       podcast_play         {platform: "youtube_embed", episode, placement}
 //       podcast_episode_select {episode, placement}
 // Meta: PodcastListenClick / PodcastPlay / PodcastEpisodeSelect (trackCustom,
@@ -19,9 +19,54 @@ export const PLAY_META_EVENT = "PodcastPlay";
 export const SELECT_EVENT = "podcast_episode_select";
 export const SELECT_META_EVENT = "PodcastEpisodeSelect";
 
-/** `episode` is the episode slug, or "show" for show-level links. */
-export function listenParams(platform: ListenPlatform, episode: string, placement: string) {
-  return { platform, episode, placement };
+/** `episode` is the episode slug, or "show" for show-level links.
+ * `position` (1-based) is where the link sat in an ordered button row, so
+ * device-ordered follow buttons can be compared fairly. */
+export function listenParams(platform: ListenPlatform, episode: string, placement: string, position?: number) {
+  return position === undefined ? { platform, episode, placement } : { platform, episode, placement, position };
+}
+
+// ─── Follow buttons (/podcast hero) ─────────────────────────────────────────
+// The hero asks people to FOLLOW the show on the app they already use. Order
+// is by device: Apple first on iPhone/iPad, Spotify first on Android.
+
+export type FollowPlatform = "spotify" | "apple" | "youtube";
+export type FollowOs = "ios" | "android" | "other";
+
+/** Which device family a browser is. Self-contained (no outside references)
+ * because its source is also inlined as a tiny pre-paint script, so the
+ * server-rendered buttons are already in the right order before React loads.
+ * iPadOS 13+ reports a Mac user agent; touch points tell them apart. */
+export function detectFollowOs(ua: string, platform: string, maxTouchPoints: number): FollowOs {
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if ((/Macintosh/i.test(ua) || platform === "MacIntel") && maxTouchPoints > 1) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "other";
+}
+
+/** detectFollowOs as an inline script: tags the script's parent element with
+ * data-follow-os before first paint (globals.css turns that into CSS order).
+ * Kept in step with detectFollowOs by tests/podcastTracking.test.mts. */
+export const FOLLOW_OS_SCRIPT =
+  '(function(s){try{var n=navigator,u=n.userAgent||"",' +
+  'o=/iPhone|iPad|iPod/i.test(u)||((/Macintosh/i.test(u)||n.platform==="MacIntel")&&(n.maxTouchPoints||0)>1)?"ios":/Android/i.test(u)?"android":"other";' +
+  's.parentNode.setAttribute("data-follow-os",o)}catch(e){}})(document.currentScript)';
+
+export const DEFAULT_FOLLOW_ORDER: readonly FollowPlatform[] = ["spotify", "apple", "youtube"];
+
+/** Button order for a device. Android has no built-in Apple Podcasts app, so
+ * Apple drops to last there. */
+export function followOrder(os: FollowOs): FollowPlatform[] {
+  if (os === "ios") return ["apple", "spotify", "youtube"];
+  if (os === "android") return ["spotify", "youtube", "apple"];
+  return [...DEFAULT_FOLLOW_ORDER];
+}
+
+/** Channel URL that opens YouTube's "Subscribe?" prompt on arrival. */
+export function youTubeSubscribeUrl(channelUrl: string): string {
+  const u = new URL(channelUrl);
+  u.searchParams.set("sub_confirmation", "1");
+  return u.toString();
 }
 
 /** The recommended first episode on /podcast: a career-change story, the
