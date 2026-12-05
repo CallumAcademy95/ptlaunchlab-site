@@ -36,6 +36,15 @@ export const metadata = {
 
 const episodes: Episode[] = [
   {
+    id: "yEA0H--cfUU",
+    slug: "what-new-personal-trainers-should-do-in-their-first-3-months",
+    ep: 43,
+    title: "What New Personal Trainers Should Do in Their First 3 Months",
+    desc: "You've just qualified and you start on the gym floor on Monday. What should you actually do in your first three months? Luke Whiston, founder of PT Mentor Hub, has spent 12 years in the industry: self-employed personal trainer, building a team of personal trainers at Virgin Active, and Head of Personal Training for PureGym in Denmark, where he built their education and hiring from scratch. He sits down with Callum and Ryan to talk about why new trainers should chase experience over money, the gym member who asked him if playing FIFA was helping his business, and why most problems in a new personal training business are solved by more volume. They get into how to get clients when the gym isn't feeding you leads, the free-month approach Luke uses to help new trainers cover their first rent, why testimonials matter more than looking the part, finding a client's real reason why, the gap between getting qualified and working in the real world, what gyms get wrong with their personal trainers, and Luke's three pieces of advice for anyone just starting out.",
+    date: "2026-12",
+    category: "business",
+  },
+  {
     id: "rvJz8mCylFQ",
     slug: "from-architect-to-online-personal-trainer-quitting-a-career-to-coach",
     ep: 42,

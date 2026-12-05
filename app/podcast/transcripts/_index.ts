@@ -13,6 +13,15 @@ export interface EpisodeIndex {
 
 export const episodesIndex: EpisodeIndex[] = [
   {
+    "id": "yEA0H--cfUU",
+    "slug": "what-new-personal-trainers-should-do-in-their-first-3-months",
+    "ep": 43,
+    "title": "What New Personal Trainers Should Do in Their First 3 Months",
+    "date": "2026-12-05",
+    "category": "business",
+    "wordCount": 12120
+  },
+  {
     "id": "rvJz8mCylFQ",
     "slug": "from-architect-to-online-personal-trainer-quitting-a-career-to-coach",
     "ep": 42,
