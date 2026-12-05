@@ -4,6 +4,7 @@
 // (app/lib/security/validate.ts):
 //   contact                       → validateContact: full `_sec` check, validateName, validateEmail
 //   prospectus, gym_callback      → validateProspectus: same
+//   partner_enquiry               → the same full gates (new, Nov 2026)
 //   quiz                          → validateQuiz: same
 //   live                          → validateLiveRegister: same
 //   gym_partnership               → full `_sec` check (25 Nov 2026: bots got through the honeypot-only
@@ -33,7 +34,7 @@ export type SpamValidators = {
 };
 
 /** Intents whose legacy route ran the full sec + name + email gates. */
-export const FULL_GATE_INTENTS: ReadonlySet<string> = new Set(["contact", "prospectus", "gym_callback", "quiz", "live"]);
+export const FULL_GATE_INTENTS: ReadonlySet<string> = new Set(["contact", "prospectus", "gym_callback", "quiz", "live", "partner_enquiry"]);
 
 /**
  * True for a bot-generated filler token such as "xImCAnWnzDyqEADMmrcBU": one word of 12+
