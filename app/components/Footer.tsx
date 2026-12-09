@@ -19,6 +19,7 @@ const guideLinks = [
   { label: "PT salary UK", href: "/personal-trainer-salary-uk" },
   { label: "PT course near me", href: "/personal-trainer-course-near-me" },
   { label: "Too old to become a PT?", href: "/too-old-to-become-a-personal-trainer" },
+  { label: "How you'll learn", href: "/how-you-learn" },
   { label: "Reviews", href: "/reviews" },
   { label: "For gym owners", href: "/gym-partnership" },
   { label: "All guides", href: "/hub" },
