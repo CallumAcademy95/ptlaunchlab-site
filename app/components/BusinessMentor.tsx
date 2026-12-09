@@ -17,8 +17,8 @@ const steps = [
     body: "Branded sheets you can use with real clients from day one: a check-in tracker, a phase planner, a training logbook and a meal planner.",
   },
   {
-    title: "Recorded lessons and group Q&As",
-    body: "Short lessons from Josh inside the platform, plus live group Q&As where you can bring what's stuck.",
+    title: "Group Q&As",
+    body: "Live group Q&As with Josh where you can bring what's stuck. Short recorded lessons from him are being added to the platform too.",
   },
 ];
 
