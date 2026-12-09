@@ -16,6 +16,7 @@ import FAQ from "@/app/components/FAQ";
 import FinalCTA from "@/app/components/FinalCTA";
 import Footer from "@/app/components/Footer";
 import HeroSlideshow from "@/app/components/HeroSlideshow";
+import BusinessMentor from "@/app/components/BusinessMentor";
 
 export const metadata = {
   title: "Personal Trainer Mentorship UK | PT Launch Lab — Mentorship Hub Included",
@@ -63,6 +64,7 @@ export default function Page() {
             </div>
           </div>
         </section>
+        <BusinessMentor />
         <PainPoints />
         <Reframe />
         <FounderStory />

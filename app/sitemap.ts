@@ -28,6 +28,7 @@ const staticPages: MetadataRoute.Sitemap = [
   { url: `${BASE}/graduates`,                           priority: 0.7,  changeFrequency: "weekly",  lastModified: TODAY },
   { url: `${BASE}/hub`,                                  priority: 0.8,  changeFrequency: "weekly",  lastModified: TODAY },
   { url: `${BASE}/personal-trainer-mentorship-uk`,      priority: 0.7,  changeFrequency: "monthly", lastModified: TODAY },
+  { url: `${BASE}/how-you-learn`,                       priority: 0.7,  changeFrequency: "monthly", lastModified: "2026-12-09" },
   { url: `${BASE}/personal-trainer-course-near-me`,     priority: 0.7,  changeFrequency: "monthly", lastModified: "2026-10-19" },
   { url: `${BASE}/reviews`,                             priority: 0.7,  changeFrequency: "monthly", lastModified: "2026-10-19" },
   { url: `${BASE}/self-employed-personal-trainer-uk`,   priority: 0.6,  changeFrequency: "monthly", lastModified: TODAY },
