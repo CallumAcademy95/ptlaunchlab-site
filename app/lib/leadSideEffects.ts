@@ -3,6 +3,7 @@
 // Heavy `@/` modules are imported lazily so node --test can load this file.
 import { QUIZ_RESULT_LABELS } from "./quizResultLabels.ts";
 import type { CleanLead, LeadIntent, StepStatus } from "./leads.ts";
+import { GYM_PLANNER_SOURCE, gymPlannerConsent, gymPlannerSummary } from "./gymPlanner.ts";
 import { validateUKPhone } from "./security/phone.ts";
 
 type Lead = CleanLead & { id: string };
@@ -47,6 +48,9 @@ export function validateGymCallback(gymSlug: unknown, lookup: (slug: string) => 
   if (!slug || slug === "GYM-SLUG-HERE" || !lookup(slug)) return { ok: false, field: "gymSlug", message: "Unknown gym." };
   return null;
 }
+
+/** A gym_callback lead that came through the gym's short planner rather than its ring-me form. */
+const isGymPlanner = (lead: Pick<CleanLead, "source">): boolean => lead.source === GYM_PLANNER_SOURCE;
 
 type Ctx = { gymName?: string; consentText?: string };
 
@@ -122,7 +126,9 @@ export function zapierPayload(lead: Lead, ctx: Ctx = {}): Payload | null {
       const u = lead.utm;
       return { kind: "form", data: {
         call_type: "gym_callback", name: lead.name, mobile: lead.phone, email: lead.email,
-        topics: `Ring-me request from the ${ctx.gymName ?? ""} PT Academy page`,
+        topics: isGymPlanner(lead)
+          ? `${ctx.gymName ?? ""} PT planner. ${gymPlannerSummary(x.answers)}`
+          : `Ring-me request from the ${ctx.gymName ?? ""} PT Academy page`,
         gym_slug: lead.gymSlug ?? "", gym_name: ctx.gymName ?? "", consent: `Privacy notice shown: ${ctx.consentText ?? ""}`, consent_at: now,
         page_url: s(x.page_url, 300) || (lead.pagePath ? "https://ptlaunchlab.co.uk" + lead.pagePath : ""), submitted_at: now,
         // readAttribution() keys, as for call above (old GymCallbackForm sent first_source/… from the same touches).
@@ -154,7 +160,9 @@ export function makeSideEffects(req: Request, opts: SideEffectOpts = {}) {
     const { getGymByPartnerSlug } = await import("@/app/lib/gyms");
     return getGymByPartnerSlug(slug ?? "");
   }
-  async function consent(): Promise<string> {
+  /** The wording that visitor saw, rebuilt here: never taken from the request. */
+  async function consent(lead: Lead): Promise<string> {
+    if (isGymPlanner(lead)) return gymPlannerConsent((await gymFor(lead.gymSlug))?.gymName ?? "");
     if (opts.consentText !== undefined) return opts.consentText;
     const { GYM_CALLBACK_CONSENT_TEXT } = await import("@/app/lib/gymCallback");
     return GYM_CALLBACK_CONSENT_TEXT;
@@ -175,21 +183,23 @@ export function makeSideEffects(req: Request, opts: SideEffectOpts = {}) {
     const canonicalPath = gym?.canonicalPath ?? "";
     const phone = lead.phone ?? "";
     const submittedAt = new Date().toISOString();
+    const planner = isGymPlanner(lead);
     const resend = new Resend(env.RESEND_API_KEY);
     const { error } = await timed(resend.emails.send({
       from: "PT Launch Lab Leads <enrolments@ptlaunchlab.co.uk>",
       to: env.ADMIN_EMAIL ?? "info@ptlaunchlab.co.uk",
       replyTo: lead.email,
-      subject: `📞 Ring-me request via ${gymName}: ${lead.name}`,
+      subject: `📞 ${planner ? "PT planner lead" : "Ring-me request"} via ${gymName}: ${lead.name}`,
       html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;">
-          <p style="font-size:15px;"><strong>${esc(lead.name)}</strong> asked the academy team to ring them from the
+          <p style="font-size:15px;"><strong>${esc(lead.name)}</strong> ${planner ? "filled in the PT planner on" : "asked the academy team to ring them from"} the
           <strong>${esc(gymName)}</strong> PT Academy page.</p>
+          ${planner ? `<p style="font-size:14px;">${esc(gymPlannerSummary(lead.extra.answers)).replaceAll(" | ", "<br>")}</p>` : ""}
           <p style="font-size:14px;">Phone: <a href="tel:${esc(phone)}">${esc(phone)}</a><br>Email: ${esc(lead.email)}</p>
           <p style="font-size:14px;color:#4A6280;">Gym slug: <strong>${esc(lead.gymSlug)}</strong> — if they enrol within 90 days
           (agreement clause 4.2) the sale belongs to ${esc(gymName)}. Send them that gym's enrol link
           (https://ptlaunchlab.co.uk${esc(canonicalPath)}/enrol) so it is attributed automatically.</p>
           <p style="font-size:13px;color:#4A6280;">White-label: introduce yourself as the ${esc(gymName)} academy team.</p>
-          <p style="font-size:12px;color:#8CA3BF;">Privacy notice shown: "${esc(await consent())}" at ${submittedAt}</p>
+          <p style="font-size:12px;color:#8CA3BF;">Privacy notice shown: "${esc(await consent(lead))}" at ${submittedAt}</p>
         </div>`,
     }));
     return error ? `failed: email ${JSON.stringify(error).slice(0, 200)}` : "ok";
@@ -199,7 +209,7 @@ export function makeSideEffects(req: Request, opts: SideEffectOpts = {}) {
     const lead = forExternal(rawLead);
     const hook = zapierHookFor(intent, env);
     let ctx: Ctx = {};
-    if (intent === "gym_callback") ctx = { gymName: (await gymFor(lead.gymSlug))?.gymName ?? "", consentText: await consent() };
+    if (intent === "gym_callback") ctx = { gymName: (await gymFor(lead.gymSlug))?.gymName ?? "", consentText: await consent(lead) };
     const payload = zapierPayload(lead, ctx);
     let result: StepStatus = "skipped";
     // live: today MailerLite is primary and Zapier only the fallback when no token is set.

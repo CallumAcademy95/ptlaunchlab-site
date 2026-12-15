@@ -149,7 +149,7 @@ const NEW_YEAR_PLAN_HEADLINE: Record<Band, string> = {
   strong: "You're close. Let's plan your 2027 start.",
   nurture: "A good time to plan your 2027.",
 };
-const JOB_FROM: Record<Job, string> = {
+export const JOB_FROM: Record<Job, string> = {
   desk: "an office job", trades: "a trade", retail: "retail work", hospitality: "hospitality",
   warehouse: "warehouse or driving work", forces: "the forces", health: "health or care work", other: "your current work",
 };

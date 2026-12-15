@@ -47,6 +47,22 @@ export const hitioOrpingtonAcademy: GymConfig = {
     "Three hours' free parking with EV charging, and strong bus links into Orpington",
   ],
 
+  // Photos are HITIO's own: three from Manisha, the rest from hitiogym.com/gym/orpington.
+  planner: {
+    logo: "/gym-logos/hitio-orpington.png",
+    heroImage: { src: "/gym-photos/hitio-orpington/floor.webp", alt: "The functional training floor at HITIO Gym Orpington" },
+    planImage: { src: "/gym-photos/hitio-orpington/studio.webp", alt: "The group training studio at HITIO Gym Orpington" },
+    gallery: [
+      { src: "/gym-photos/hitio-orpington/track.webp", alt: "Sprint track and squat racks" },
+      { src: "/gym-photos/hitio-orpington/dumbbells.webp", alt: "Dumbbell racks" },
+      { src: "/gym-photos/hitio-orpington/studio.webp", alt: "Group training studio with a punch bag" },
+      { src: "/gym-photos/hitio-orpington/racks.webp", alt: "Functional training area" },
+      { src: "/gym-photos/hitio-orpington/machines.webp", alt: "Resistance machines" },
+      { src: "/gym-photos/hitio-orpington/treadmills.webp", alt: "Treadmills" },
+    ],
+    // metaPixelId: add HITIO's own ID here when they send it.
+  },
+
   metaTitle: "HITIO PT Academy Orpington | Become a Qualified Personal Trainer",
   metaDescription:
     "Train, qualify and earn at HITIO Gym Orpington. Get your Level 2 & 3 PT qualification here, paid in full or monthly. Mentorship included.",
