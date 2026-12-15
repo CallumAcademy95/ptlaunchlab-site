@@ -7,6 +7,7 @@ import Breadcrumbs from "../../components/Breadcrumbs";
 import MidContentCTA from "../../components/MidContentCTA";
 import PodcastListenLink from "../../components/PodcastListenLink";
 import PodcastEmbed from "../../components/PodcastEmbed";
+import PodcastEmailSignup from "../../components/PodcastEmailSignup";
 import { spotifyUrlFor } from "../../lib/podcastTracking";
 import { episodesIndex, getEpisodeIndex } from "../transcripts/_index";
 
@@ -267,6 +268,8 @@ export default async function EpisodePage({
             </div>
           </div>
         </section>
+
+        <PodcastEmailSignup episode={slug} placement="episode_page" />
 
         {/* KEY QUESTIONS — visible counterpart to the FAQPage schema above */}
         {transcript.faqs?.length ? (

@@ -7,6 +7,7 @@ import PodcastListenLink from "../components/PodcastListenLink";
 import PodcastEpisodeLink from "../components/PodcastEpisodeLink";
 import PodcastEmbed from "../components/PodcastEmbed";
 import PodcastFollowButtons from "../components/PodcastFollowButtons";
+import PodcastEmailSignup from "../components/PodcastEmailSignup";
 import { FEATURED_SLUGS, START_HERE_SLUG } from "../lib/podcastTracking";
 import { useState } from "react";
 
@@ -84,6 +85,8 @@ export default function PodcastPage({ episodes, spotifyUrl, appleUrl, amazonUrl,
             )}
           </div>
         </section>
+
+        <PodcastEmailSignup episode="show" placement="podcast_page" />
 
         {/* SIX TO START WITH */}
         <section className="bg-surface border-y border-blue/15 py-12 md:py-16 px-5 md:px-6">

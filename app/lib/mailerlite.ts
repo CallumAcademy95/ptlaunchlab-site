@@ -10,6 +10,8 @@ const BASE = 'https://connect.mailerlite.com/api';
 /**
  * Create/update a subscriber and assign them to a group. Idempotent on email —
  * MailerLite upserts by email and adds the group if not already present.
+ * Returns the subscriber's status ("active", "unsubscribed"...) when MailerLite
+ * gives one: an address that unsubscribed before is accepted but stays off.
  */
 export async function mlAddSubscriber(params: {
   email: string;
@@ -20,7 +22,7 @@ export async function mlAddSubscriber(params: {
    *  MailerLite rather than erroring, so the field must exist before it will
    *  hold a value — create it once, then this can set it. */
   fields?: Record<string, string | number | null | undefined>;
-}): Promise<void> {
+}): Promise<string | null> {
   const token = process.env.MAILERLITE_TOKEN;
   if (!token) throw new Error('MAILERLITE_TOKEN not set');
 
@@ -49,6 +51,8 @@ export async function mlAddSubscriber(params: {
     const body = await res.text();
     throw new Error(`MailerLite ${res.status}: ${body}`);
   }
+  const json = (await res.json().catch(() => null)) as { data?: { status?: unknown } } | null;
+  return typeof json?.data?.status === "string" ? json.data.status : null;
 }
 
 /**
