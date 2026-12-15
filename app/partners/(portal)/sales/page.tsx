@@ -9,6 +9,8 @@ import {
   type PartnerSale,
 } from "@/app/lib/partner-data";
 import { saleMoney } from "@/app/lib/partnerCommission";
+import { getPartnerProgress } from "@/app/lib/partner-progress-data";
+import CourseProgress from "./CourseProgress";
 
 const STATE_STYLES: Record<string, string> = {
   paid: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
@@ -55,7 +57,7 @@ export default async function SalesPage({
   const { partner } = await requirePartner();
   const { month } = await searchParams;
 
-  const all = await getPartnerSales(partner.id);
+  const [all, progress] = await Promise.all([getPartnerSales(partner.id), getPartnerProgress(partner)]);
   const months = [...new Set(all.map((s) => monthKey(s.enrolled_at)))].sort().reverse();
   const active = month && months.includes(month) ? month : null;
   const sales = active ? all.filter((s) => monthKey(s.enrolled_at) === active) : all;
@@ -142,6 +144,7 @@ export default async function SalesPage({
                 <tr>
                   <th className="px-4 py-3 font-bold">Enrolled</th>
                   <th className="px-4 py-3 font-bold">Learner</th>
+                  {progress && <th className="px-4 py-3 font-bold">Course progress</th>}
                   <th className="px-4 py-3 font-bold">Plan</th>
                   <th className="px-4 py-3 font-bold">Paid so far</th>
                   <th className="px-4 py-3 font-bold">Commission</th>
@@ -163,6 +166,9 @@ export default async function SalesPage({
                           <span className="ml-2 text-red-300 text-xs capitalize">{s.status}</span>
                         )}
                       </td>
+                      {progress && (
+                        <td className="px-4 py-3"><CourseProgress view={progress.get(s.id)} /></td>
+                      )}
                       <td className="px-4 py-3 text-soft whitespace-nowrap">
                         {s.plan_type === "PIF" ? "Paid in full" : "Instalments"}
                       </td>
@@ -186,6 +192,12 @@ export default async function SalesPage({
               </tbody>
             </table>
           </div>
+
+          {progress && (
+            <p className="text-soft text-xs leading-relaxed">
+              Each section of the bar is one unit. It fills in when an assessor approves the unit.
+            </p>
+          )}
 
           <p className="text-soft text-xs leading-relaxed">
             {commissionReleaseRule(partner.commission_terms, {

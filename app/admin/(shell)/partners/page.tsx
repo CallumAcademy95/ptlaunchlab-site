@@ -126,7 +126,7 @@ export default async function AdminPartnersPage({
       .select(
         "id, partner_id, learner_name, learner_email, plan_type, amount_paid_pence, " +
         "promo_code, status, commission_pence, commission_status, commission_release_at, " +
-        "volume_bonus_pence, enrolled_at, created_at"
+        "volume_bonus_pence, progress_opt_out, enrolled_at, created_at"
       )
       .order("created_at", { ascending: false }),
     getSupabaseAdmin()

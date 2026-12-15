@@ -1106,6 +1106,7 @@ export async function POST(req: NextRequest) {
           // v4.1 ladder: what was sold, and any gym-funded member saving.
           rung: session.metadata?.rung ?? null,
           memberSavingPence: Number(session.metadata?.member_saving_pence) || 0,
+          progressOptOut: session.metadata?.progress_opt_out === "1",
         });
         if (!result.ok) {
           console.error(`[stripe-webhook] partner sale not recorded for ${session.id}: ${result.reason}`);

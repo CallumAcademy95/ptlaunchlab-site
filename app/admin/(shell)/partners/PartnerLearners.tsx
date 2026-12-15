@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatPence } from "@/app/lib/partner-data";
 import { demoPartnerIds, withoutDemo } from "./demo";
+import { setProgressSharing } from "./actions";
 
 // Who each gym actually sent us, and what we paid them for it.
 //
@@ -27,6 +28,8 @@ export interface SaleRow {
   volume_bonus_pence?: number | null;
   commission_status: string | null;
   commission_release_at: string | null;
+  /** True = this learner's course progress is hidden from their gym. */
+  progress_opt_out: boolean;
   enrolled_at: string | null;
   created_at: string;
 }
@@ -145,6 +148,7 @@ export default function PartnerLearners({
               <th className="px-4 py-3 font-bold">Paid</th>
               <th className="px-4 py-3 font-bold">Code</th>
               <th className="px-4 py-3 font-bold">Commission</th>
+              <th className="px-4 py-3 font-bold">Progress</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -175,12 +179,22 @@ export default function PartnerLearners({
                     </span>
                     <div className={c.tone}>{c.text}</div>
                   </td>
+                  <td className="px-4 py-3 text-xs">
+                    <form action={setProgressSharing}>
+                      <input type="hidden" name="saleId" value={s.id} />
+                      <input type="hidden" name="optOut" value={s.progress_opt_out ? "0" : "1"} />
+                      <div className="text-slate-900">{s.progress_opt_out ? "Hidden from gym" : "Shared with gym"}</div>
+                      <button type="submit" className="text-blue-700 hover:underline">
+                        {s.progress_opt_out ? "Share" : "Hide"}
+                      </button>
+                    </form>
+                  </td>
                 </tr>
               );
             })}
             {visibleSales.length === 0 && (
               <tr>
-                <td colSpan={selected ? 6 : 7} className="px-4 py-6 text-slate-500 text-sm text-center">
+                <td colSpan={selected ? 7 : 8} className="px-4 py-6 text-slate-500 text-sm text-center">
                   {selected
                     ? `${selected.gym_name} has not produced a learner yet.`
                     : "No sales recorded against any partner yet."}
