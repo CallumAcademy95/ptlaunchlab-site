@@ -14,5 +14,8 @@ const Chatbot = dynamic(() => import("./Chatbot"), { ssr: false });
 export default function ChatbotLazy() {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/partners")) return null;
+  // Partner gym planners (/<gym>/plan) carry the gym's brand, and the chat links to
+  // our own quiz and call pages, which would lose the gym its lead.
+  if (pathname && /^\/[^/]+\/plan\/?$/.test(pathname)) return null;
   return <Chatbot />;
 }

@@ -68,6 +68,16 @@ export interface GymConfig {
   //    Gyms without it render exactly as before.
   salesPage?: GymSalesPage;
 
+  // ── Optional short planner at <canonicalPath>/plan, the page the gym's own
+  //    Meta ads point at (app/components/GymPlanner.tsx).
+  planner?: {
+    logo: string;                              // /public path, for the dark header
+    heroImage: { src: string; alt: string };
+    planImage: { src: string; alt: string };
+    gallery: { src: string; alt: string }[];
+    metaPixelId?: string;                      // the GYM's pixel, loaded on /plan only
+  };
+
   // ── SEO
   metaTitle: string;
   metaDescription: string;
