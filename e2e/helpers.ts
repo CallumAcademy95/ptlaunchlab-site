@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Frame, type Page } from "@playwright/test";
 import { RETIRED_PAYMENT_LINKS } from "../app/lib/paymentLinks";
 
 export const REPO_ROOT = join(__dirname, "..");
@@ -132,46 +132,53 @@ export async function tickConsent(page: Page, name: string) {
   }, `consent checkbox never ticked: "${name}"`).toPass({ timeout: 15_000 });
 }
 
+/**
+ * The frame holding Stripe's payment form.
+ *
+ * Since November 2026 hosted checkout draws the form inside an iframe with a
+ * random name and a build hash in its URL, so it is found by what is in it: the
+ * "Card" payment-method button.
+ */
+async function paymentFormFrame(page: Page): Promise<Frame> {
+  let found: Frame | undefined;
+  await expect(async () => {
+    for (const frame of page.frames()) {
+      const card = frame.getByRole("button", { name: /^Card/ }).first();
+      if (await card.isVisible().catch(() => false)) {
+        found = frame;
+        return;
+      }
+    }
+    throw new Error("no frame on the page shows a Card payment option yet");
+  }, "Stripe checkout never offered a Card option").toPass({ timeout: 60_000 });
+  return found!;
+}
+
 /** Stripe's hosted checkout card form. Test card 4242 always succeeds. */
 export async function payWithTestCard(page: Page, cardholder: string) {
-  // Opening the card form is the one genuinely awkward step. Stripe renders the
-  // "Pay with card" control as a hidden button layered over the accordion row,
-  // which swallows synthetic clicks and is invisible to Playwright's actionability
-  // checks — so wait only for it to be ATTACHED and click it through the DOM.
-  const cardNumber = page.locator("input#cardNumber");
-  await page.waitForSelector('button[data-testid="card-accordion-item-button"], input#cardNumber', {
-    state: "attached",
-    timeout: 60_000,
-  });
+  const form = await paymentFormFrame(page);
+  const cardNumber = form.locator('input[name="number"]');
 
-  if (!(await cardNumber.isVisible().catch(() => false))) {
-    await page.evaluate(() => {
-      const el =
-        document.querySelector<HTMLElement>('button[data-testid="card-accordion-item-button"]') ??
-        document.querySelector<HTMLElement>("#payment-method-accordion-item-title-card");
-      el?.click();
-    });
-  }
-
+  await form.getByRole("button", { name: /^Card/ }).first().click();
   await cardNumber.waitFor({ state: "visible", timeout: 30_000 });
 
   // Non-gym checkouts carry a required "How did you hear about us?" dropdown
   // (HEARD_ABOUT_FIELD in app/lib/stripeCheckout.ts). Stripe won't take
   // payment until it's answered, so answer any custom dropdown with its first
   // real option. The billing-country select is handled separately below.
-  const customSelects = page.locator('select:not(#billingCountry)');
+  const customSelects = form.locator('select[name^="cstm_fld_"]');
   for (let i = 0; i < (await customSelects.count()); i++) {
     const sel = customSelects.nth(i);
     const firstReal = await sel.evaluate((el) =>
-      Array.from((el as HTMLSelectElement).options).find((o) => o.value)?.value ?? null,
+      Array.from((el as HTMLSelectElement).options).find((o) => o.value && !o.disabled)?.value ?? null,
     );
-    if (firstReal) await sel.selectOption(firstReal).catch(() => { /* not a required custom field */ });
+    if (firstReal) await sel.selectOption(firstReal);
   }
 
-  await page.locator("input#cardNumber").fill("4242424242424242");
-  await page.locator("input#cardExpiry").fill("12/34");
-  await page.locator("input#cardCvc").fill("123");
-  await page.locator("input#billingName").fill(cardholder);
+  await cardNumber.fill("4242424242424242");
+  await form.locator('input[name="expiry"]').fill("12/34");
+  await form.locator('input[name="cvc"]').fill("123");
+  await form.locator('input[name="name"]').fill(cardholder);
 
   // Stripe builds the billing form from the payer's GEOGRAPHY, not from the
   // price's currency. Run from the UK you get a Postcode field; run from a
@@ -181,28 +188,17 @@ export async function payWithTestCard(page: Page, cardholder: string) {
   // actually a postcode in the wrong country's field.
   //
   // Pin the country so the form is the same shape wherever this runs.
-  const country = page.locator("select#billingCountry");
-  if (await country.count()) {
-    await country.selectOption("GB").catch(() => { /* already GB, or no such option */ });
-  }
+  const country = form.locator('select[name="country"]');
+  if (await country.count()) await country.selectOption("GB");
 
   // Ticking Link's "save my information" makes the phone number required, and
   // it is pre-ticked for some payers. Nothing here needs Link, so clear it
   // rather than satisfy a field the journey does not depend on.
-  const link = page.locator('input[type="checkbox"]#enableStripePass');
-  if ((await link.count()) && (await link.isChecked().catch(() => false))) {
-    await link.uncheck().catch(() => { /* not interactable — the phone fill below covers it */ });
-  }
+  const link = form.locator('input[name="linkOptIn"]');
+  if ((await link.count()) && (await link.isChecked())) await link.uncheck({ force: true });
 
-  const postcode = page.locator("input#billingPostalCode");
+  const postcode = form.locator('input[name="postalCode"]');
   if (await postcode.count()) await postcode.fill("WF8 4AH");
 
-  // Only present if Link stayed on. A valid UK mobile, so it passes whichever
-  // country the form ended up in.
-  const phone = page.locator("input#phoneNumber");
-  if ((await phone.count()) && (await phone.isVisible().catch(() => false))) {
-    await phone.fill("07700900123").catch(() => {});
-  }
-
-  await page.getByTestId("hosted-payment-submit-button").click();
+  await form.getByTestId("payment-form-submit-button").click();
 }
