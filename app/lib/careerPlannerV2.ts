@@ -48,14 +48,26 @@ export function cleanAnythingElse(v: unknown): string | null {
 // ad's own question as the H1, so the page continues what they just read. Any
 // other value (or none) keeps the default. Only these fixed strings are ever shown.
 export const DEFAULT_INTRO_HEADLINE = "Could personal training be your next career?";
+export const NEW_YEAR_HEADLINE = "Is 2027 the year you become a PT?";
+
+// New Year wording (Dec 2026 to the end of January 2027). It switches itself off:
+// nothing needs changing on 1 February. The questions, plan and price are the same.
+const NEW_YEAR_FROM = Date.UTC(2026, 11, 1);
+const NEW_YEAR_UNTIL = Date.UTC(2027, 1, 1);
+export function isNewYearSeason(now: Date = new Date()): boolean {
+  const t = now.getTime();
+  return t >= NEW_YEAR_FROM && t < NEW_YEAR_UNTIL;
+}
+
 const INTRO_HEADLINES: [RegExp, string][] = [
+  [/^worthit2027(_|$)/, NEW_YEAR_HEADLINE],
   [/^worthit30(_|$)/, "Is becoming a PT worth it after 30?"],
   [/^worthitjob(_|$)/, "Is PT worth it with a full-time job?"],
   [/^worthit(_|$)/, "Is becoming a PT actually worth it?"],
 ];
-export function introHeadlineFor(utmContent: unknown): string {
+export function introHeadlineFor(utmContent: unknown, newYear = false): string {
   const v = typeof utmContent === "string" ? utmContent.trim().toLowerCase() : "";
-  return INTRO_HEADLINES.find(([re]) => re.test(v))?.[1] ?? DEFAULT_INTRO_HEADLINE;
+  return INTRO_HEADLINES.find(([re]) => re.test(v))?.[1] ?? (newYear ? NEW_YEAR_HEADLINE : DEFAULT_INTRO_HEADLINE);
 }
 
 // Planner leads get the 14-day email sequence and the nurture, so the box must
@@ -99,7 +111,7 @@ export const QUESTIONS = {
 
 export const TIMEFRAME_PHRASE: Record<Timeframe, string> = {
   now: "straight away", "30_days": "in the next month", "1_3_months": "in the next few months",
-  "3_6_months": "later this year", researching: "when the time's right",
+  "3_6_months": "in the next 3 to 6 months", researching: "when the time's right",
 };
 export const BLOCKER_PHRASE: Record<Blocker, string> = {
   cost: "the cost", time: "finding the time", confidence: "whether you'd be good enough",
@@ -119,7 +131,8 @@ export interface CareerPlanV2 {
   headline: string;
   goal: string;
   route: string;
-  timeline: { start: string; qualify: string; next: string };
+  /** qualifyBy: the month the longest study time ends, e.g. "April 2027". Null when they gave no start. */
+  timeline: { start: string; qualify: string; qualifyBy: string | null; next: string };
   concern: { title: string; answer: string };
   rateRange: { region: string; low: number; high: number };
   paymentLine: string;
@@ -130,6 +143,11 @@ const HEADLINE: Record<Band, string> = {
   prime: "You're ready to start.",
   strong: "You're close. Let's plan your start.",
   nurture: "A good time to start planning.",
+};
+const NEW_YEAR_PLAN_HEADLINE: Record<Band, string> = {
+  prime: "You're ready to start 2027 with a plan.",
+  strong: "You're close. Let's plan your 2027 start.",
+  nurture: "A good time to plan your 2027.",
 };
 const JOB_FROM: Record<Job, string> = {
   desk: "an office job", trades: "a trade", retail: "retail work", hospitality: "hospitality",
@@ -144,6 +162,8 @@ const GOAL_TO: Record<Exclude<Goal, "not_sure">, string> = {
 const QUALIFY: Record<Hours, string> = {
   "10_plus": "about 8 weeks", "5_10": "about 10–12 weeks", "3_5": "about 14–16 weeks", lt3: "about 16 weeks, at your own pace",
 };
+/** The longest study time behind each QUALIFY line, so the month shown is the cautious one. */
+const QUALIFY_MAX_WEEKS: Record<Hours, number> = { "10_plus": 8, "5_10": 12, "3_5": 16, lt3: 16 };
 const START_OFFSET: Record<Timeframe, number | null> = { now: 0, "30_days": 1, "1_3_months": 2, "3_6_months": 4, researching: null };
 const CONCERN: Record<Blocker, { title: string; answer: string }> = {
   cost: { title: "The cost", answer: "You can pay in full or spread it over 10 monthly payments, the first taken when you enrol. The options are below." },
@@ -173,6 +193,12 @@ function monthName(now: Date, offset: number): string {
   return d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
 }
 
+/** Month and year the course would end, counting from today ("now") or the middle of the start month. */
+function qualifyByMonth(now: Date, offset: number, weeks: number): string {
+  const start = offset === 0 ? now.getTime() : Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 15);
+  return new Date(start + weeks * 7 * 864e5).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 export function computeCareerPlanV2(a: PlannerAnswers, now: Date = new Date()): CareerPlanV2 {
   const band = bandFor(a);
   const from = JOB_FROM[a.job] ?? "your current work";
@@ -191,12 +217,13 @@ export function computeCareerPlanV2(a: PlannerAnswers, now: Date = new Date()): 
     : [BTN.course, BTN.call, BTN.start];
   return {
     band,
-    headline: HEADLINE[band],
+    headline: (isNewYearSeason(now) ? NEW_YEAR_PLAN_HEADLINE : HEADLINE)[band],
     goal,
     route,
     timeline: {
       start: off === null ? "Whenever you're ready" : monthName(now, off),
       qualify: QUALIFY[a.hours],
+      qualifyBy: off === null ? null : qualifyByMonth(now, off, QUALIFY_MAX_WEEKS[a.hours] ?? 16),
       next: "Start coaching your first clients, part-time at first",
     },
     concern: CONCERN[a.blocker],

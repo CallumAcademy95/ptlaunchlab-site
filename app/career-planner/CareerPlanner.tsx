@@ -37,7 +37,7 @@ function readTouch(key: string): Record<string, string> | null {
   }
 }
 
-export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE }: { headline?: string }) {
+export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false }: { headline?: string; newYear?: boolean }) {
   const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results">("intro");
   const [idx, setIdx] = useState(0);
   const [draft, setDraft] = useState<Draft>({ blockerNote: null });
@@ -110,7 +110,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE }: { h
       <main className="pt-[72px] min-h-screen bg-deep">
         <div className="max-w-2xl mx-auto px-5 py-12 md:py-16">
           <sec.Honeypot />
-          {phase === "intro" && <Intro headline={headline} onStart={begin} />}
+          {phase === "intro" && <Intro headline={headline} newYear={newYear} onStart={begin} />}
           {phase === "steps" && (
             <div>
               <Progress current={idx + 1} total={STEPS.length} />
@@ -188,7 +188,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE }: { h
             </form>
           )}
           {phase === "results" && plan && (
-            <Results plan={plan} name={lead.firstName.trim()}
+            <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
               next={<NextStep plan={plan} answers={draft}
                 lead={{ name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() }}
                 nextToken={nextToken} />} />
@@ -214,12 +214,12 @@ function Progress({ current, total }: { current: number; total: number }) {
   );
 }
 
-function Intro({ headline, onStart }: { headline: string; onStart: () => void }) {
+function Intro({ headline, newYear, onStart }: { headline: string; newYear: boolean; onStart: () => void }) {
   // Above the fold, one column: headline, a real face, subheading, then the button
   // with one verifiable proof line (the accreditation wording used on the results page).
   return (
     <div className="text-center">
-      <p className="text-gold text-xs font-bold tracking-widest uppercase mb-3">Free PT Career Plan</p>
+      <p className="text-gold text-xs font-bold tracking-widest uppercase mb-3">{newYear ? "Free 2027 PT Career Plan" : "Free PT Career Plan"}</p>
       <h1 className="font-display font-extrabold text-4xl md:text-5xl text-white leading-none tracking-tight mb-5">{headline}</h1>
       <figure className="flex items-center justify-center gap-3 mb-5">
         <span className="relative block w-16 h-16 rounded-full overflow-hidden border-2 border-gold/60 shrink-0">
@@ -230,8 +230,8 @@ function Intro({ headline, onStart }: { headline: string; onStart: () => void })
           <span className="block text-soft">Head of Education, PT Launch Lab</span>
         </figcaption>
       </figure>
-      <p className="text-soft text-base md:text-lg leading-relaxed mb-7 max-w-xl mx-auto">Answer 9 quick questions and get a plan built around your life: your route, your timeline, and what you&apos;d get to help you get there. Takes about two minutes.</p>
-      <button type="button" onClick={onStart} className={`w-full sm:w-auto px-10 py-4 rounded-full bg-gold text-deep font-bold text-base hover:brightness-110 transition-all ${FOCUS}`}>Build my career plan →</button>
+      <p className="text-soft text-base md:text-lg leading-relaxed mb-7 max-w-xl mx-auto">{newYear && "New year, new goals. "}Answer 9 quick questions and get {newYear ? "your 2027 plan" : "a plan"} built around your life: your route, your timeline, and what you&apos;d get to help you get there. Takes about two minutes.</p>
+      <button type="button" onClick={onStart} className={`w-full sm:w-auto px-10 py-4 rounded-full bg-gold text-deep font-bold text-base hover:brightness-110 transition-all ${FOCUS}`}>{newYear ? "Build my 2027 plan →" : "Build my career plan →"}</button>
       <p id="cp-proof" className="text-soft text-sm mt-3">NCFE Level 2 and Level 3, Ofqual regulated and CIMSPA recognised</p>
     </div>
   );
@@ -246,17 +246,19 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Results({ plan, name, next }: { plan: CareerPlanV2; name: string; next: React.ReactNode }) {
+function Results({ plan, name, newYear, next }: { plan: CareerPlanV2; name: string; newYear: boolean; next: React.ReactNode }) {
   const t = plan.timeline;
   return (
     <div className="grid gap-4">
-      <h1 className="font-display font-extrabold text-3xl md:text-4xl text-white leading-tight tracking-tight">Your PT Career Plan{name ? `, ${name}` : ""}</h1>
+      <h1 className="font-display font-extrabold text-3xl md:text-4xl text-white leading-tight tracking-tight">Your {newYear ? "2027 " : ""}PT Career Plan{name ? `, ${name}` : ""}</h1>
       <p className="text-gold text-xl">{plan.headline}</p>
       <Block label="Your goal">{plan.goal}</Block>
       <Block label="Your route">{plan.route}</Block>
       <Block label="Your timeline">
-        <ul className="grid gap-1"><li><b>Start:</b> {t.start}</li><li><b>Qualify:</b> {t.qualify} <span className="text-faint">(the course takes 8–16 weeks)</span></li><li><b>Then:</b> {t.next}</li></ul>
+        <ul className="grid gap-1"><li><b>Start:</b> {t.start}</li><li><b>Qualify:</b> {t.qualify} <span className="text-faint">(the course takes 8–16 weeks)</span></li>{t.qualifyBy && <li><b>Could be qualified by:</b> around {t.qualifyBy}, if you keep to your study hours</li>}<li><b>Then:</b> {t.next}</li></ul>
       </Block>
+      {/* The next step sits straight after the timeline: at the bottom of the page almost nobody reached it. */}
+      {next}
       <Block label={`Your biggest concern: ${plan.concern.title}`}>{plan.concern.answer}</Block>
       <Block label="What you get">
         <p>NCFE Level 2 and Level 3, Ofqual regulated and CIMSPA recognised, studied online with a personal tutor.</p>
@@ -268,7 +270,6 @@ function Results({ plan, name, next }: { plan: CareerPlanV2; name: string; next:
       </Block>
       <p className="text-soft">{plan.paymentLine}</p>
       <div className="mt-2"><FunnelPricingBlock /></div>
-      {next}
       <div className="mt-2">
         <ObjectionCapture
           context="career_planner_result"
