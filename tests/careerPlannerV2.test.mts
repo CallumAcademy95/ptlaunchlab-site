@@ -111,3 +111,31 @@ test("intro headline: the Worth it? ads get their own question, everything else 
   assert.equal(introHeadlineFor(undefined), DEFAULT_INTRO_HEADLINE);
   assert.equal(DEFAULT_INTRO_HEADLINE, "Could personal training be your next career?");
 });
+
+test("New Year season: 1 Dec 2026 to 31 Jan 2027, then it switches itself off", async () => {
+  const { isNewYearSeason, introHeadlineFor, DEFAULT_INTRO_HEADLINE } = await import("../app/lib/careerPlannerV2.ts");
+  assert.equal(isNewYearSeason(new Date("2026-11-30T23:59:00Z")), false);
+  assert.equal(isNewYearSeason(new Date("2026-12-18T09:00:00Z")), true);
+  assert.equal(isNewYearSeason(new Date("2027-01-31T23:59:00Z")), true);
+  assert.equal(isNewYearSeason(new Date("2027-02-01T00:00:00Z")), false);
+  assert.equal(introHeadlineFor(undefined, true), "Is 2027 the year you become a PT?");
+  assert.equal(introHeadlineFor("worthit2027_product"), "Is 2027 the year you become a PT?");
+  assert.equal(introHeadlineFor("worthit30_product", true), "Is becoming a PT worth it after 30?", "the ad's own question still wins");
+  assert.equal(introHeadlineFor(undefined, false), DEFAULT_INTRO_HEADLINE);
+  assert.match(computeCareerPlanV2(A, new Date("2027-01-05T12:00:00Z")).headline, /2027/);
+  assert.doesNotMatch(computeCareerPlanV2(A, new Date("2027-02-05T12:00:00Z")).headline, /2027/);
+});
+
+test("qualify-by month uses the longest study time, crosses the year, and is blank without a start", () => {
+  const at = (timeframe: PlannerAnswers["timeframe"], hours: PlannerAnswers["hours"], now: string) =>
+    computeCareerPlanV2({ ...A, timeframe, hours }, new Date(now)).timeline.qualifyBy;
+  assert.equal(at("now", "10_plus", "2026-12-18T12:00:00Z"), "February 2027");
+  assert.equal(at("30_days", "5_10", "2026-12-18T12:00:00Z"), "April 2027");
+  assert.equal(at("1_3_months", "3_5", "2027-01-31T12:00:00Z"), "July 2027");
+  assert.equal(at("researching", "3_5", "2027-01-05T12:00:00Z"), null);
+});
+
+test("no start phrase depends on the time of year", async () => {
+  const { TIMEFRAME_PHRASE } = await import("../app/lib/careerPlannerV2.ts");
+  for (const p of Object.values(TIMEFRAME_PHRASE)) assert.doesNotMatch(p, /this year|next year/);
+});

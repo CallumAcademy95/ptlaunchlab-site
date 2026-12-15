@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import CareerPlanner from "./CareerPlanner";
-import { introHeadlineFor } from "@/app/lib/careerPlannerV2";
+import { introHeadlineFor, isNewYearSeason } from "@/app/lib/careerPlannerV2";
 
 export const metadata: Metadata = {
   title: "Free PT Career Plan | PT Launch Lab",
@@ -21,5 +21,6 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const content = Array.isArray(sp.utm_content) ? sp.utm_content[0] : sp.utm_content;
-  return <CareerPlanner headline={introHeadlineFor(content)} />;
+  const newYear = isNewYearSeason();
+  return <CareerPlanner headline={introHeadlineFor(content, newYear)} newYear={newYear} />;
 }

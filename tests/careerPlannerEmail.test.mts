@@ -11,9 +11,16 @@ const plan = computeCareerPlanV2({ why: "outgrown_job", job: "desk", goal: "part
   new Date("2026-10-06T12:00:00Z"));
 
 test("subject and greeting use the first name", () => {
-  const e = buildCareerPlanEmail("Sarah", plan);
+  const e = buildCareerPlanEmail("Sarah", plan, new Date("2026-10-06T12:00:00Z"));
   assert.equal(e.subject, "Sarah, here's your PT Career Plan");
   assert.match(e.text, /^Hi Sarah,/);
+});
+
+test("New Year: the subject and title say 2027 until the end of January, then go back", () => {
+  const jan = buildCareerPlanEmail("Sarah", plan, new Date("2027-01-31T12:00:00Z"));
+  assert.equal(jan.subject, "Sarah, here's your 2027 PT Career Plan");
+  assert.match(jan.html, /Your 2027 PT Career Plan, Sarah/);
+  assert.equal(buildCareerPlanEmail("Sarah", plan, new Date("2027-02-01T09:00:00Z")).subject, "Sarah, here's your PT Career Plan");
 });
 
 test("no £200, no income, no mentor name", () => {
