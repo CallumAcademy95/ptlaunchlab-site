@@ -2,6 +2,7 @@
 // Instant "Your PT Career Plan" email, sent the moment the plan is shown.
 // Deterministic, no AI. Makes no discount or deadline claim: there are none.
 import { isNewYearSeason, type CareerPlanV2 } from "./careerPlannerV2.ts";
+import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "./podcastTracking.ts";
 
 const NAVY = "#072B4A"; const NAVY_DEEP = "#051D33"; const CARD = "#0D3559"; const GOLD = "#F5C518"; const SOFT = "#B4C2D6";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -55,6 +56,8 @@ export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now:
     "PT Launch Lab",
     "",
     `P.S. Rather look around first? See what the course covers: ${COURSE}`,
+    "",
+    `P.P.S. Want to hear what the job is really like? Follow our podcast on YouTube: ${PODCAST_YOUTUBE_SUBSCRIBE_URL}`,
   ].join("\n");
 
   const html = `<!doctype html><html><body style="margin:0;background:${NAVY_DEEP}">
@@ -71,6 +74,7 @@ ${section(`Session rates in ${plan.rateRange.region}`, `PTs typically charge £$
 <tr><td style="padding:10px 20px"><a href="${CALL}" style="display:inline-block;background:${GOLD};color:${NAVY};font:700 15px Arial,sans-serif;padding:12px 20px;border-radius:6px;text-decoration:none">Talk your plan through with Callum (30 min)</a></td></tr>
 <tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:18px 20px 0">Callum<br>PT Launch Lab</td></tr>
 <tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:14px 20px 0">P.S. Rather look around first? <a href="${COURSE}" style="color:#fff">See what the course covers</a>.</td></tr>
+<tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:10px 20px 0">P.P.S. Want to hear what the job is really like? <a href="${PODCAST_YOUTUBE_SUBSCRIBE_URL}" style="color:#fff">Follow our podcast on YouTube</a>.</td></tr>
 </table></td></tr></table></body></html>`;
 
   return { subject, html, text };
