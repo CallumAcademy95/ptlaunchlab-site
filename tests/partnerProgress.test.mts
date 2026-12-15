@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { demoProgress, parseProgressResponse, progressView, sessionsToAsk, signProgressRequest, type ProgressSale } from "../app/lib/partnerProgress.ts";
 
-const sale = (o: Partial<ProgressSale> = {}): ProgressSale => ({ id: "s1", stripe_session_id: "cs_1", status: "confirmed", progress_opt_out: false, ...o });
+const sale = (o: Partial<ProgressSale> = {}): ProgressSale => ({ id: "s1", stripe_session_id: "cs_1", status: "confirmed", progress_opt_out: false, finished_elsewhere: false, ...o });
 const six = { done: 6, total: 12 };
 
 test("signs the exact body it sends", () => {
@@ -32,6 +32,13 @@ test("opt-out wins even when progress was returned or Praxel is down", () => {
   const hidden = { kind: "message", text: "Progress not shared" };
   assert.deepEqual(progressView(sale({ progress_opt_out: true }), { cs_1: six }), hidden);
   assert.deepEqual(progressView(sale({ progress_opt_out: true }), null), hidden);
+});
+
+test("finished before Praxel shows 100%, needs no Praxel reply, and still respects an opt-out", () => {
+  const done = sale({ finished_elsewhere: true });
+  assert.deepEqual(progressView(done, null), { kind: "progress", done: 12, total: 12, pct: 100 });
+  assert.deepEqual(sessionsToAsk([done]), []);
+  assert.deepEqual(progressView({ ...done, progress_opt_out: true }, null), { kind: "message", text: "Progress not shared" });
 });
 
 test("a refunded sale shows nothing", () => {

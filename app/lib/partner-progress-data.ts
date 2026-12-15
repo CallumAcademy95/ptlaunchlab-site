@@ -45,7 +45,7 @@ export async function getPartnerProgress(partner: { id: string; slug: string }):
   // Session ids stay in this function. They are not in PARTNER_SALE_COLUMNS.
   const { data, error } = await getSupabaseAdmin()
     .from("pp_sales")
-    .select("id, stripe_session_id, status, progress_opt_out")
+    .select("id, stripe_session_id, status, progress_opt_out, finished_elsewhere")
     .eq("partner_id", partner.id)
     .order("enrolled_at", { ascending: true });
   if (error) {

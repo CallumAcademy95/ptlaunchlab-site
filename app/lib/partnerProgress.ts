@@ -15,6 +15,8 @@ export interface ProgressSale {
   stripe_session_id: string;
   status: string;
   progress_opt_out: boolean;
+  /** Finished the course before Praxel, so Praxel has no record of them. */
+  finished_elsewhere: boolean;
 }
 
 export type ProgressView =
@@ -26,9 +28,9 @@ export function signProgressRequest(sessions: string[], secret: string, nowMs: n
   return { body, signature: crypto.createHmac("sha256", secret).update(body).digest("hex") };
 }
 
-/** Learners who opted out, or whose sale fell through, are never asked about. */
+/** Learners who opted out, finished elsewhere, or whose sale fell through, are never asked about. */
 export function sessionsToAsk(sales: ProgressSale[]): string[] {
-  return sales.filter((s) => s.status === "confirmed" && !s.progress_opt_out).map((s) => s.stripe_session_id);
+  return sales.filter((s) => s.status === "confirmed" && !s.progress_opt_out && !s.finished_elsewhere).map((s) => s.stripe_session_id);
 }
 
 /** Throws on anything unexpected: a bad reply must read as an outage, not as zero. */
@@ -54,6 +56,7 @@ function view({ done, total }: UnitCount): ProgressView {
 export function progressView(sale: ProgressSale, results: ProgressResults | null): ProgressView {
   if (sale.status !== "confirmed") return { kind: "message", text: "—" };
   if (sale.progress_opt_out) return { kind: "message", text: "Progress not shared" };
+  if (sale.finished_elsewhere) return view({ done: 12, total: 12 });
   if (!results) return { kind: "message", text: "Progress unavailable right now" };
   const r = results[sale.stripe_session_id];
   return r ? view(r) : { kind: "message", text: "Progress not available" };
