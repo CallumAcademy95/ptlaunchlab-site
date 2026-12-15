@@ -74,10 +74,36 @@ export interface StripeSession {
   metadata: Record<string, string>;
   payment_status: string;
   line_items?: { data: Array<{ price: { id: string } }> };
+  /** Set once a subscription-mode session has been paid. */
+  subscription?: string | null;
+}
+
+export interface StripeSubscription {
+  id: string;
+  status: string;
+  metadata: Record<string, string>;
 }
 
 export function readTestSession(id: string) {
   return stripeGet<StripeSession>(testKey(), `checkout/sessions/${id}?expand[]=line_items`);
+}
+
+export function readTestSubscription(id: string) {
+  return stripeGet<StripeSubscription>(testKey(), `subscriptions/${id}`);
+}
+
+/** Ends a subscription a test payment started, so test mode does not fill up with renewals. */
+export async function cancelTestSubscription(id: string): Promise<void> {
+  const res = await fetch(`https://api.stripe.com/v1/subscriptions/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${testKey()}` },
+  });
+  if (!res.ok) {
+    throw new Error(
+      `The test payment worked, but its test subscription ${id} could not be cancelled (${res.status}). ` +
+        "STRIPE_TEST_SECRET_KEY needs Subscriptions write.",
+    );
+  }
 }
 
 /**
