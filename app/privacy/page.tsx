@@ -50,7 +50,7 @@ export default function PrivacyPage() {
     <LegalPage
       label="Legal"
       title="Privacy Policy"
-      lastUpdated="October 2026"
+      lastUpdated="December 2026"
       intro="PT Launch Lab is committed to protecting your personal data. This policy explains what data we collect, why we collect it, and your rights under UK data protection law."
       sections={[
         {
@@ -133,6 +133,21 @@ export default function PrivacyPage() {
                 "CookieYes — our cookie consent management platform. Stores your cookie preferences to ensure we only set non-essential cookies with your consent. CookieYes processes consent logs in accordance with GDPR.",
               ])}
               {p("We do not sell your personal data to any third party. We do not use your data for automated decision-making or profiling.")}
+            </>
+          ),
+        },
+        {
+          title: "Learners Who Join Through a Partner Gym",
+          content: (
+            <>
+              {p("If you enrol through a partner gym's academy, we share the following with that gym:")}
+              {ul([
+                "Your name, the date you enrolled, your payment plan and how much has been paid, so we can pay the gym its referral fee",
+                "How many of the course units you have passed, so the gym can support you",
+              ])}
+              {p("Our legal basis is legitimate interests. We do not share your marks, assessor feedback, coursework or any support needs with the gym.")}
+              {p("If you work for the gym, we only share your course progress if you agree.")}
+              {p(`You can ask us to stop sharing your course progress at any time by emailing ${CONTACT_EMAIL}. It will not affect your course.`)}
             </>
           ),
         },
