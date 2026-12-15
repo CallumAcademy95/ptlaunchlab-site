@@ -69,6 +69,9 @@ export function youTubeSubscribeUrl(channelUrl: string): string {
   return u.toString();
 }
 
+/** The show's YouTube channel, opening on the subscribe prompt. */
+export const PODCAST_YOUTUBE_SUBSCRIBE_URL = youTubeSubscribeUrl("https://www.youtube.com/@ptlaunchlab");
+
 /** The recommended first episode on /podcast: a career-change story, the
  * listener this show exists for. */
 export const START_HERE_SLUG = "how-gemma-left-her-corporate-job-to-become-a-personal-trainer";

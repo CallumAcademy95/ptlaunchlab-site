@@ -8,7 +8,9 @@ import Footer from "../components/Footer";
 import NextStep from "./NextStep";
 import ObjectionCapture from "../components/ObjectionCapture";
 import FunnelPricingBlock from "@/app/components/FunnelPricingBlock";
+import PodcastListenLink from "@/app/components/PodcastListenLink";
 import { trackEvent } from "@/app/lib/gtag";
+import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "@/app/lib/podcastTracking";
 import { useFormSecurity } from "@/app/lib/security/client";
 import { QUESTIONS, REGIONS, CONSENT_TEXT, ANYTHING_ELSE_MAX, DEFAULT_INTRO_HEADLINE, type PlannerAnswers, type CareerPlanV2 } from "@/app/lib/careerPlannerV2";
 
@@ -270,6 +272,15 @@ function Results({ plan, name, newYear, next }: { plan: CareerPlanV2; name: stri
       </Block>
       <p className="text-soft">{plan.paymentLine}</p>
       <div className="mt-2"><FunnelPricingBlock /></div>
+      {/* Below the call, WhatsApp and price on purpose: it sends people off to YouTube. */}
+      <Block label="Still thinking it over?">
+        <p>On our podcast, PTs, gym owners and career changers talk about what the job is really like.</p>
+        <PodcastListenLink href={PODCAST_YOUTUBE_SUBSCRIBE_URL} platform="youtube" episode="show" placement="career_planner_result"
+          className={`mt-4 inline-flex items-center gap-3 rounded-full border border-white/25 px-5 py-3 text-white text-sm font-semibold hover:border-gold/40 ${FOCUS}`}>
+          <svg aria-hidden="true" viewBox="0 0 28 20" className="h-4 w-auto"><rect width="28" height="20" rx="5" fill="#E62117" /><path d="M11 5.5v9l8-4.5z" fill="#fff" /></svg>
+          Follow us on YouTube
+        </PodcastListenLink>
+      </Block>
       <div className="mt-2">
         <ObjectionCapture
           context="career_planner_result"

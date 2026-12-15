@@ -50,6 +50,14 @@ test("one main button (the call); the course link is a P.S. after the sign-off",
   }
 });
 
+test("the YouTube link comes last, as plain text after the course link", () => {
+  const e = buildCareerPlanEmail("Sarah", plan);
+  for (const body of [e.html, e.text]) {
+    const yt = body.indexOf("https://www.youtube.com/@ptlaunchlab?sub_confirmation=1");
+    assert.ok(yt > body.indexOf("https://ptlaunchlab.co.uk/courses"));
+  }
+});
+
 test("escapes HTML in the name", () => {
   assert.ok(!buildCareerPlanEmail("<b>x</b>", plan).html.includes("<b>x</b>"));
 });
