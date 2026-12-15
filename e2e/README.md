@@ -22,7 +22,7 @@ out.
 |---|---|---|
 | 1 | Each plan (`pif`, `monthly`) produces a session whose `success_url` is `/enrol/success?session_id={CHECKOUT_SESSION_ID}` | `success_url` edited, broken, or moved back to the Dashboard |
 | 2 | `/api/checkout` returns a real session, never `url: null` | Lost `checkout_sessions_write` scope, deleted price — i.e. **silent** fallback to the raw Payment Link |
-| 3 | A real card payment in a real browser lands back on `/enrol/success` and creates an enrolment record carrying the Stripe session id | The whole chain, end to end |
+| 3 | For each plan, a test card payment in a real browser lands back on `/enrol/success` with a signed Praxel link for that sale. Monthly also checks the subscription says to stop at 10 payments | The whole chain, end to end |
 | 4 | Every in-code Payment Link **in live Stripe** still redirects to `/enrol/success` | The original bug: Dashboard config drift, invisible to code review |
 
 Checks 1–3 run against Stripe **test mode**. Check 4 is **read-only** against
@@ -42,7 +42,8 @@ looked up by `lookup_key`), then runs Playwright.
 ### What it needs
 
 - **`STRIPE_TEST_SECRET_KEY`** — a `rk_test_`/`sk_test_` key with *Checkout
-  Sessions write* and *Prices/Products write*. Read from the environment or
+  Sessions write*, *Prices/Products write* and *Subscriptions write* (the
+  monthly test cancels the test subscription it starts). Read from the environment or
   `.env.local`. The suite refuses to run if this is not a test key.
 - **`STRIPE_SECRET_KEY`** — the live key, for check 4 only. It is used for
   `GET /v1/payment_links` and nothing else. Needs *Payment Links read*.
