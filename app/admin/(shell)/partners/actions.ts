@@ -706,3 +706,17 @@ export async function setPartnerContact(
   revalidatePath("/admin/partners");
   return { ok: "Saved." };
 }
+
+/** Show or hide one learner's course progress in their gym's portal. */
+export async function setProgressSharing(formData: FormData): Promise<void> {
+  const saleId = String(formData.get("saleId") ?? "").trim();
+  if (!saleId) throw new Error("Missing sale.");
+  const { data, error } = await getSupabaseAdmin()
+    .from("pp_sales")
+    .update({ progress_opt_out: formData.get("optOut") === "1" })
+    .eq("id", saleId)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That sale no longer exists.");
+  revalidatePath("/admin/partners");
+}

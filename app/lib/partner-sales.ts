@@ -50,6 +50,8 @@ export interface PartnerSaleInput {
   rung?: string | null;
   /** `metadata.member_saving_pence` — a gym-funded saving on pay-in-full. */
   memberSavingPence?: number | null;
+  /** `metadata.progress_opt_out` === "1": a gym's own employee, hidden by default. */
+  progressOptOut?: boolean;
   enrolledAt?: Date;
 }
 
@@ -214,6 +216,9 @@ export async function recordPartnerSale(
       // code sells the standard pif / monthly plan).
       member_code: isAtp(partner.slug) ? input.promoCode || null : null,
     };
+
+    // Only named when needed, so ordinary sales never depend on the column.
+    if (input.progressOptOut) row.progress_opt_out = true;
 
     // ignoreDuplicates: a redelivered webhook must not reset amount_paid_pence
     // back to the deposit after instalments have already been credited.
