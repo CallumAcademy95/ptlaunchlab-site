@@ -5,6 +5,8 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import MoneyHero from "../components/money/MoneyHero";
 import TwoWayCTA from "../components/cta/TwoWayCTA";
 import StickyCtaBar from "../components/cta/StickyCtaBar";
+import BusinessMentor from "../components/BusinessMentor";
+import LearningPlatformTeaser from "../components/LearningPlatformTeaser";
 import { faqPageSchema } from "@/app/lib/faqSchema";
 import { COURSE_PRICE_LABEL, MONTHLY_PRICE_LABEL, MONTHLY_PLAN_LABEL, MONTHLY_PAYMENTS, MONTHLY_PLAN_TOTAL_PENCE, COURSE_PRICE_PENCE, formatPence } from "@/app/lib/pricing";
 
@@ -121,7 +123,7 @@ const objections = [
   {
     quote: "What if I qualify and still can't get clients?",
     answer:
-      "This is exactly what the Mentorship Hub is built for — it walks you from qualifying to your first paying client, milestone by milestone, with Callum a message away. The part after qualifying is where this course keeps going. We stay until you've launched.",
+      "This is exactly what the Mentorship Hub is built for — it walks you from qualifying to your first paying client, milestone by milestone, with Callum a message away, and a 1:1 sit-down with Josh, our business mentor, to shape your business idea. The part after qualifying is where this course keeps going. We stay until you've launched.",
     link: null,
   },
   {
@@ -262,6 +264,9 @@ export default function CoursesPage() {
           </div>
         </section>
 
+        {/* YOUR BUSINESS MENTOR */}
+        <BusinessMentor />
+
         {/* COURSE CURRICULUM */}
         <section className="bg-base py-14 md:py-24 px-6">
           <div className="max-w-6xl mx-auto">
@@ -289,6 +294,9 @@ export default function CoursesPage() {
             <ProspectusButton />
           </div>
         </section>
+
+        {/* HOW YOU'LL LEARN (Praxel) */}
+        <LearningPlatformTeaser />
 
         {/* WHY NCFE */}
         <section className="bg-surface py-14 md:py-24 px-6">
