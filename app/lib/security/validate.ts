@@ -96,6 +96,13 @@ const liveRegisterSchema = z.object({
   [SEC_KEY]: secSchema,
 });
 
+// ── Podcast email signup ────────────────────────────────────────────────────
+const podcastSignupSchema = z.object({
+  name:  z.string().max(60),
+  email: z.string().max(254),
+  [SEC_KEY]: secSchema,
+});
+
 // ── Career Planner v2 ─────────────────────────────────────────────────────
 // Nine answers + first name + email + UK mobile + required consent.
 const utmSchema = z.object({
@@ -401,6 +408,26 @@ export function validateLiveRegister(raw: unknown): ValidationResult<LiveRegiste
     data: { name: nameCheck.normalised!, email: ec.normalised!, phone },
     signals: [],
   };
+}
+
+export function validatePodcastSignup(raw: unknown): ValidationResult<{ name: string; email: string }> {
+  const parsed = podcastSignupSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, silent: false, status: 400, error: "Please enter your first name and email.", signals: ["schema-fail"] };
+  }
+  const secCheck = sec(raw);
+  if (!secCheck.ok) {
+    return { ok: false, silent: true, status: 400, error: "ok", signals: [`sec:${secCheck.reason}`] };
+  }
+  const nameCheck = validateName(parsed.data.name);
+  if (!nameCheck.ok) {
+    return { ok: false, silent: false, status: 422, error: "Please enter your first name.", signals: [`name:${nameCheck.reason}`] };
+  }
+  const ec = validateEmail(parsed.data.email);
+  if (!ec.ok) {
+    return { ok: false, silent: false, status: 422, error: "Please enter a valid email address.", signals: [`email:${ec.reason}`] };
+  }
+  return { ok: true, data: { name: nameCheck.normalised!, email: ec.normalised! }, signals: [] };
 }
 
 export type CareerPlannerV2Clean = {

@@ -18,6 +18,10 @@ export const PLAY_EVENT = "podcast_play";
 export const PLAY_META_EVENT = "PodcastPlay";
 export const SELECT_EVENT = "podcast_episode_select";
 export const SELECT_META_EVENT = "PodcastEpisodeSelect";
+/** "Get new episodes by email" signups: {episode, placement}. Deliberately a
+ * custom event, not Lead, so ads never optimise towards newsletter signups. */
+export const EMAIL_SIGNUP_EVENT = "podcast_email_signup";
+export const EMAIL_SIGNUP_META_EVENT = "PodcastEmailSignup";
 
 /** `episode` is the episode slug, or "show" for show-level links.
  * `position` (1-based) is where the link sat in an ordered button row, so
