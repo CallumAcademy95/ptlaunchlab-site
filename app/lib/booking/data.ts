@@ -6,7 +6,7 @@ import { rulesFromRow } from "./validate";
 
 export interface BookingRow {
   id: string; call_type: CallType; start_at: string; end_at: string;
-  status: "booked" | "done" | "no_show" | "cancelled";
+  status: "booked" | "done" | "no_show" | "cancelled" | "missed_by_us";
   name: string; email: string; phone: string; answers: Record<string, string | string[]>;
   consultation_id: string | null; source: "setter" | "web" | "manual"; is_test: boolean;
   google_event_id: string | null; google_sync_error: string | null;
