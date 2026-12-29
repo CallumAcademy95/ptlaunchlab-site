@@ -27,6 +27,7 @@ async function loadTodaysCalls(): Promise<TodayCall[]> {
   let ringAsks: { consultation_id: string }[] = [];
   if (cids.length) {
     const res = await db.from("call_handovers").select("consultation_id").eq("trigger", "ring_ask").in("consultation_id", cids);
+    if (res.error) console.error("[week] ring-ask hand-over read failed", res.error.code, res.error.message);
     ringAsks = res.data ?? [];
   }
   return todaysCalls(rows, new Set(ringAsks.map((r) => r.consultation_id)), new Date());
