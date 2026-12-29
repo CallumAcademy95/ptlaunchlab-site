@@ -27,16 +27,23 @@ const done = () => { revalidatePath("/admin/crm/calls"); revalidatePath("/admin/
 
 export async function markCall(id: unknown, status: unknown, notes?: unknown): Promise<R> {
   if (!(await isAdmin())) return DENIED;
-  if (!isUuid(id) || (status !== "done" && status !== "no_show")) return { ok: false, error: "Bad request." };
+  if (!isUuid(id) || (status !== "done" && status !== "no_show" && status !== "missed_by_us")) return { ok: false, error: "Bad request." };
   const b = await row(id); if (!b) return { ok: false, error: "Call not found." };
   const refusal = markRefusal(b.start_at, Date.now());
   if (refusal) return { ok: false, error: refusal };
   // Only overwrite notes when some were given; a no-show keeps what is there.
   const patch: Record<string, unknown> = { status };
   if (typeof notes === "string") patch.notes = notes.slice(0, 4000);
-  const { error } = await getSupabaseAdmin().from("crm_bookings")
-    .update(patch).eq("id", id).eq("status", "booked").lte("start_at", new Date().toISOString());
-  if (error) return { ok: false, error: error.message };
+  const { data: changed, error } = await getSupabaseAdmin().from("crm_bookings")
+    .update(patch).eq("id", id).eq("status", "booked").lte("start_at", new Date().toISOString()).select("id");
+  if (error) {
+    // Until the missed_by_us migration is applied, the status check rejects the new value.
+    if (status === "missed_by_us" && error.message.includes("crm_bookings_status_check"))
+      return { ok: false, error: "Couldn't save 'We missed it': the database update for it hasn't been applied yet. The call is still marked as booked." };
+    return { ok: false, error: error.message };
+  }
+  // No row changed: it was already marked or cancelled elsewhere.
+  if (!changed?.length) { done(); return { ok: false, error: "Nothing changed: this call is no longer marked as booked." }; }
   done(); return { ok: true };
 }
 
