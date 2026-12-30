@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/app/lib/supabase-admin";
 import type { CallType } from "./callTypes";
 import type { Interval, Rules } from "./slots";
 import { rulesFromRow } from "./validate";
+import { loadPrefillFrom } from "./prefill";
 
 export interface BookingRow {
   id: string; call_type: CallType; start_at: string; end_at: string;
@@ -79,18 +80,10 @@ export async function markGoogleHealth(ok: boolean, err?: string) {
   await db().from("crm_booking_settings").update(ok ? { google_checked_at: new Date().toISOString(), google_error: null } : { google_error: err ?? "unknown" }).eq("id", 1);
 }
 
-/** What the setter knows about this lead, for pre-filling the form. */
-export async function loadPrefill(leadId: string) {
-  const empty = { name: null, email: null, phone: null, answers: {} as Record<string, string> };
-  const { data } = await db().from("consultations").select("name, email, phone, booking_prefill").eq("id", leadId).maybeSingle();
-  if (!data) return empty;
-  const pre = (data.booking_prefill ?? {}) as Record<string, unknown>;
-  const answers: Record<string, string> = {};
-  for (const [k, v] of Object.entries(pre)) if (typeof v === "string" && k !== "phone") answers[k] = v;
-  return {
-    name: (data.name as string | null) ?? null,
-    email: (data.email as string | null) ?? null,
-    phone: (data.phone as string | null) ?? (typeof pre.phone === "string" ? pre.phone : null),
-    answers,
-  };
+/** What the setter (or the plan email) knows about this lead, for pre-filling the form. */
+export async function loadPrefill(linkLead: string) {
+  return loadPrefillFrom({
+    plannerLead: async (id) => (await db().from("leads").select("name, email, phone, extra").eq("id", id).eq("source", "career-planner").maybeSingle()).data,
+    consultation: async (id) => (await db().from("consultations").select("name, email, phone, booking_prefill").eq("id", id).maybeSingle()).data,
+  }, linkLead);
 }

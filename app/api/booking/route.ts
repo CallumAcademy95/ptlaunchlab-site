@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createRateLimiter, getIP } from "@/app/lib/rate-limit";
 import { logSec } from "@/app/lib/security/log";
 import { validateBookingInput } from "@/app/lib/booking/validate";
-import { verifyLinkToken } from "@/app/lib/booking/tokens";
+import { verifyLinkToken, consultationIdFromLink } from "@/app/lib/booking/tokens";
 import { book } from "@/app/lib/booking/service";
 import { longLabel, slotLabel } from "@/app/lib/booking/london";
 
@@ -20,7 +20,9 @@ export async function POST(req: Request) {
   const v = validateBookingInput(await req.json().catch(() => null));
   if (!v.ok) return NextResponse.json({ ok: false, error: v.error }, { status: 400 });
   const tok = v.value.t ? verifyLinkToken(v.value.t, process.env.BOOKING_LINK_SECRET ?? "", Date.now()) : null;
-  const consultationId = tok && tok.callType === v.value.callType ? tok.leadId : null;
+  // A setter link names a consultation; the plan email's link names a planner lead
+  // (prefill only), which must never be stored as a consultation id.
+  const consultationId = consultationIdFromLink(tok, v.value.callType);
   const r = await book(v.value, { source: consultationId ? "setter" : "web", consultationId });
   if (!r.ok) {
     if ("existing" in r && r.existing) {

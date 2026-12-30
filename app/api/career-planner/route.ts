@@ -3,7 +3,8 @@ import { createRateLimiter, getIP } from "@/app/lib/rate-limit";
 import { validateCareerPlannerV2 } from "@/app/lib/security/validate";
 import { logSec } from "@/app/lib/security/log";
 import { sendCapiEvent, extractRequestUserData, deterministicEventId } from "@/app/lib/metaCapi";
-import { buildCareerPlanEmail } from "@/app/lib/careerPlannerEmail";
+import { buildCareerPlanEmail, planEmailBookUrl } from "@/app/lib/careerPlannerEmail";
+import { signLinkToken, plannerLeadRef, PLAN_EMAIL_LINK_TTL_MS } from "@/app/lib/booking/tokens";
 import { computeCareerPlanV2, BAND_SCORE, CONSENT_TEXT } from "@/app/lib/careerPlannerV2";
 import { notifyPlannerIntake } from "@/app/lib/setter-intake";
 import { mlAddSubscriber } from "@/app/lib/mailerlite";
@@ -167,7 +168,13 @@ export async function POST(request: NextRequest) {
         (async () => {
           if (!process.env.RESEND_API_KEY) return;
           try {
-            const mail = buildCareerPlanEmail(d.firstName, plan);
+            // The call button opens the booking page prefilled from this lead (signed,
+            // expiring token naming only the lead id). No row or no secret: the old page.
+            const linkSecret = process.env.BOOKING_LINK_SECRET;
+            const bookUrl = leadId && linkSecret
+              ? planEmailBookUrl(signLinkToken({ leadId: plannerLeadRef(leadId), callType: "consultation", expMs: Date.now() + PLAN_EMAIL_LINK_TTL_MS }, linkSecret))
+              : undefined;
+            const mail = buildCareerPlanEmail(d.firstName, plan, undefined, undefined, undefined, bookUrl);
             const resend = new Resend(process.env.RESEND_API_KEY);
             await resend.emails.send({
               from: "Callum @ PT Launch Lab <callum@ptlaunchlab.co.uk>",
