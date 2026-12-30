@@ -9,8 +9,10 @@ export type DirectInsert = (row: LeadRow) => Promise<{ id: string } | { error: s
 type Push = (p: { title: string; body?: string; url?: string; tag?: string }) => Promise<unknown>;
 
 export function plannerLead(d: {
-  name: string; email: string; phone: string; band: string; consentAt: string;
+  name: string; email: string; phone: string; band: string; consentAt: string | null;
   answers: Record<string, unknown> | object; utm: Record<string, unknown> | null; referrer?: string | null;
+  /** Booking v2: per-channel consent (planReview.consentRecord). Absent with the flag off. */
+  contactConsent?: Record<string, unknown>;
 }): CleanLead {
   return {
     name: d.name.trim(),
@@ -21,7 +23,7 @@ export function plannerLead(d: {
     source: "career-planner",
     pagePath: "/career-planner",
     gymSlug: null,
-    extra: { answers: d.answers, band: d.band, consentAt: d.consentAt },
+    extra: { answers: d.answers, band: d.band, consentAt: d.consentAt, ...(d.contactConsent ? { contactConsent: d.contactConsent } : {}) },
     utm: d.utm ?? {},
     referrer: d.referrer || null,
     isTest: d.name.trim().startsWith("TEST "),

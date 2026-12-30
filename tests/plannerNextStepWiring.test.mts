@@ -114,7 +114,11 @@ test("planner intro: face, one accreditation proof line under the button, what-h
   assert.match(c, /src="\/callum\.webp"/);
   assert.doesNotMatch(c, /learner-8/);
   assert.match(c, /id="cp-proof"[^>]*>NCFE Level 2 and Level 3, Ofqual regulated and CIMSPA recognised</);
-  assert.match(c, /id="cp-what-next"[^>]*>What happens next: .*WhatsApp/);
+  assert.match(c, /id="cp-what-next"[^>]*>\{gateWhatNext\(bookingV2\)\}</);
+  // Both versions of the line (flag off / booking v2) still say what happens next and mention WhatsApp.
+  const pr = src("app/lib/planReview.ts");
+  assert.match(pr, /LEGACY_GATE_WHAT_NEXT =\n  "What happens next: .*WhatsApp/);
+  assert.match(pr, /V2_GATE_WHAT_NEXT =\n  "What happens next: /);
   const intro = c.slice(c.indexOf("function Intro("), c.indexOf("function Block("));
   assert.doesNotMatch(intro, /—/);
   assert.match(src("app/career-planner/page.tsx"), /introHeadlineFor\(/);

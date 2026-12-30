@@ -78,7 +78,7 @@ test("copy: the price is stated plainly, from pricing.ts, with who rings and fro
 
 test("wiring: course bookings show CallPrep; the gym partner card, calendar and move links stay", () => {
   const flow = src("app/book/BookingFlow.tsx");
-  assert.match(flow, /if \(callType === "consultation"\) return <CallPrep label=\{done\.label\} phone=\{done\.phone\} manageUrl=\{done\.manageUrl\} \/>;/);
+  assert.match(flow, /if \(callType === "consultation"\) return <CallPrep label=\{done\.label\} phone=\{done\.phone\} manageUrl=\{done\.manageUrl\}>\{afterBooked\}<\/CallPrep>;/);
   assert.match(flow, /onBooked\?\.\(\{ label: r\.label \}\)/, "the Career Planner's Schedule event still fires");
   assert.match(flow, /Move or cancel/, "gym partner card unchanged");
   const prep = src("app/book/CallPrep.tsx");

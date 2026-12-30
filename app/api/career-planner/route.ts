@@ -13,6 +13,8 @@ import { sendOwnerPush, type OwnerPushDb } from "@/app/lib/owner-push";
 import { newLeadPush, pushStatus, type LeadRow } from "@/app/lib/leads";
 import { insertDirect, plannerLead, plannerPushNeeded } from "@/app/lib/directLeads";
 import { signNextToken, nextTokenSecret, NEXT_TOKEN_TTL_MS } from "@/app/lib/plannerNextToken";
+import { podcastPickEnabled, bookingV2Enabled, intakeConsent, mailerliteAllowed, consentRecord } from "@/app/lib/planReview";
+import { podcastPick } from "@/app/lib/plannerPodcastPick";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /api/career-planner (v2)
@@ -39,7 +41,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 });
   }
 
-  const v = validateCareerPlannerV2(raw);
+  // Booking v2: the plan needs no tick; contact consent is optional and per channel.
+  const v2 = bookingV2Enabled();
+  const v = validateCareerPlannerV2(raw, { v2 });
   if (!v.ok) {
     if (v.silent) {
       logSec({ level: "security", endpoint: ENDPOINT, outcome: "blocked-silent", signals: v.signals, ip, ua: request.headers.get("user-agent") });
@@ -53,6 +57,9 @@ export async function POST(request: NextRequest) {
   try {
     const d = v.data;
     const plan = computeCareerPlanV2(d.answers);
+    // Booking v2 podcast pick: needs both flags (rolling back v2 also stops it). Rides on
+    // the plan, so the result page and the plan email show the same episode.
+    if (podcastPickEnabled()) plan.pick = podcastPick(d.answers);
     const a = d.answers;
 
     const eventId = d.eventId || deterministicEventId("career_planner_lead", d.email);
@@ -62,6 +69,7 @@ export async function POST(request: NextRequest) {
     const lead = plannerLead({
       name: d.name, email: d.email, phone: d.phone, band: plan.band, consentAt: d.consentAt,
       answers: a, utm: d.utm, referrer: request.headers.get("referer"),
+      ...(d.contact ? { contactConsent: consentRecord(d.contact) } : {}),
     });
     let db: ReturnType<typeof getSupabaseAdmin> | null = null;
     try { db = getSupabaseAdmin(); } catch (err) { console.error("[career-planner] supabase not configured:", err); }
@@ -98,8 +106,13 @@ export async function POST(request: NextRequest) {
 
     after(async () => {
       // Leads Central first: it is the only route to the WhatsApp first touch (never throws).
+      // Booking v2: the setter opens on WhatsApp, so a lead who didn't tick the
+      // WhatsApp box is never handed to it (the owner push below still fires).
       let intakeOk = false;
-      try {
+      const v2Consent = d.contact ? intakeConsent(d.contact) : null;
+      const handToSetter = !d.contact || v2Consent !== null;
+      if (!handToSetter) console.log("[career-planner] no WhatsApp consent: not handed to Leads Central");
+      if (handToSetter) try {
         intakeOk = await notifyPlannerIntake({
           name: d.name,
           firstName: d.firstName,
@@ -110,7 +123,7 @@ export async function POST(request: NextRequest) {
           band: plan.band,
           score: BAND_SCORE[plan.band],
           answers: a,
-          consent: { text: CONSENT_TEXT, at: d.consentAt },
+          consent: v2Consent ?? { text: CONSENT_TEXT, at: d.consentAt },
           utm: d.utm,
         });
       } catch (err) {
@@ -147,6 +160,8 @@ export async function POST(request: NextRequest) {
           }
         })(),
         (async () => {
+          // MailerLite runs the email nurture: booking v2 only adds an email yes.
+          if (d.contact && !mailerliteAllowed(d.contact)) return;
           try {
             await mlAddSubscriber({
               email: d.email,
@@ -167,7 +182,9 @@ export async function POST(request: NextRequest) {
                 plan_town: a.town,
                 plan_region: a.region,
                 plan_current_job: a.job,
-                plan_consent_at: d.consentAt,
+                // The opener sweep (lib/planner-opener.ts) rebuilds a WhatsApp hand-off
+                // from this field, so under v2 it carries the WhatsApp yes only.
+                plan_consent_at: d.contact ? (d.contact.whatsappAt ?? "") : d.consentAt,
               },
             });
           } catch (err) {
@@ -190,6 +207,7 @@ export async function POST(request: NextRequest) {
                 band: plan.band,
                 ...a,
                 consent_at: d.consentAt,
+                ...(d.contact ? { whatsapp_consent_at: d.contact.whatsappAt, email_consent_at: d.contact.emailAt } : {}),
                 submitted_at: new Date().toISOString(),
               }),
             });
