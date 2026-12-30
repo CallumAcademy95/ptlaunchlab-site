@@ -12,14 +12,14 @@ import { COURSE_PRICE_LABEL, MONTHLY_PLAN_LABEL } from "@/app/lib/pricing";
 import { trackEvent } from "@/app/lib/gtag";
 import type { CareerPlanV2, PlannerAnswers } from "@/app/lib/careerPlannerV2";
 import {
-  startMonthOptions, whatsappMessage, whatsappHref, bookingPrefill, showCommitmentCard, nextStepLayout,
+  startMonthOptions, whatsappMessage, whatsappHref, bookingPrefill, showCommitmentCard, nextStepLayout, nextSeq,
   type PriceFit, type NextStepChoice,
 } from "@/app/lib/plannerNextStep";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 const PRICE_OPTIONS: [PriceFit, string][] = [["yes", "Yes, that works"], ["plan", "I'd need to plan for it"], ["no", "Not right now"]];
 
-type Body = { priceFit?: PriceFit; startMonth?: string; nextStep?: NextStepChoice; booked?: true; eventId?: string };
+type Body = { priceFit?: PriceFit; startMonth?: string; nextStep?: NextStepChoice; booked?: true; eventId?: string; seq?: number };
 
 function newEventId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -57,7 +57,8 @@ export default function NextStep({ plan, answers, lead, nextToken }: {
     const sm = over.startMonth ?? startMonth;
     if (pf) body.priceFit = pf;
     if (sm) body.startMonth = sm;
-    return { ...body, ...over };
+    // Stamped at the tap, so the server can drop an older step that arrives late.
+    return { ...body, ...over, seq: nextSeq() };
   }
   function send(body: Body) {
     return fetch("/api/career-planner/next-step", {
