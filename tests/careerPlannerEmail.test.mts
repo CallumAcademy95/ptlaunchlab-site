@@ -92,5 +92,14 @@ test("the route only passes a pick when both flags are on (all four combinations
     assert.equal(podcastPickEnabled({ PLANNER_BOOKING_V2: v2, PLANNER_PODCAST_PICK: pick }), want, `${v2}/${pick}`);
   }
   const route = readFileSync(new URL("../app/api/career-planner/route.ts", import.meta.url), "utf8");
-  assert.match(route, /buildCareerPlanEmail\(d\.firstName, plan, new Date\(\), podcastPickEnabled\(\) \? podcastPick\(a\) : undefined\)/);
+  assert.match(route, /if \(podcastPickEnabled\(\)\) plan\.pick = podcastPick\(d\.answers\);/);
+  assert.match(route, /buildCareerPlanEmail\(d\.firstName, plan\)/, "the email reads plan.pick");
+});
+
+test("the email picks up plan.pick by default; a plan without one keeps the channel P.P.S.", () => {
+  const pick = podcastPick({ blocker: "time", job: "desk", goal: "part_time" });
+  const withPick = buildCareerPlanEmail("Sarah", { ...plan, pick }, new Date("2026-10-06T12:00:00Z"));
+  assert.ok(withPick.text.includes(pick.url));
+  const none = buildCareerPlanEmail("Sarah", { ...plan, pick: null }, new Date("2026-10-06T12:00:00Z"));
+  assert.match(none.text, /Follow our podcast on YouTube/);
 });

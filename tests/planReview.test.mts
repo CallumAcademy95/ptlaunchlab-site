@@ -148,15 +148,19 @@ test("podcast pick ids match the episode list on /podcast", () => {
   }
 });
 
-test("wiring: flags read on the server page and passed down; v1 path kept when off", () => {
+test("wiring: v2 flag read on the server page; flag off keeps the 'results' phase with NextStep; v2 uses 'review'", () => {
   const page = src("app/career-planner/page.tsx");
-  assert.match(page, /bookingV2Enabled\(\)/);
-  assert.match(page, /podcastPickEnabled\(\)/);
+  assert.match(page, /bookingV2=\{bookingV2Enabled\(\)\}/);
   const cp = src("app/career-planner/CareerPlanner.tsx");
-  assert.match(cp, /bookingV2 \?/);
-  assert.match(cp, /<NextStep /, "the current next step stays for flag-off");
+  assert.match(cp, /setPhase\(bookingV2 \? "review" : "results"\)/);
+  assert.match(cp, /\{phase === "results" && plan && \(\n\s*<Results [^\n]*\n\s*next=\{<NextStep /, "the current next step stays for flag-off");
+  assert.match(cp, /\{phase === "review" && plan && /);
   assert.match(cp, /<PlanReview /);
+  assert.match(cp, /const pick = plan\.pick \?\? null;/, "the pick comes from the server");
   assert.doesNotMatch(cp, /NEXT_PUBLIC_PLANNER/);
+  // The pick is only put on the plan when both flags are on.
+  const route = src("app/api/career-planner/route.ts");
+  assert.match(route, /if \(podcastPickEnabled\(\)\) plan\.pick = podcastPick\(d\.answers\);/);
 });
 
 test("wiring: BookingFlow keeps onBooked and adds quick picks and onPick; other callers unchanged", () => {

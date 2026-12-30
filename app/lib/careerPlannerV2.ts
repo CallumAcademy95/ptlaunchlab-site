@@ -1,6 +1,7 @@
 // app/lib/careerPlannerV2.ts
 // Career Planner v2 — pure, no imports. Bands a lead on buying intent and builds
 // the plan a stranger reads. No income forecast, no mentor name, 8–16 weeks only.
+import type { PodcastPick } from "./plannerPodcastPick.ts";
 
 export const WHY_VALUES = ["outgrown_job", "love_training", "freedom", "already_helping", "other"] as const;
 export const JOB_VALUES = ["desk", "trades", "retail", "hospitality", "warehouse", "forces", "health", "other"] as const;
@@ -137,6 +138,8 @@ export interface CareerPlanV2 {
   rateRange: { region: string; low: number; high: number };
   paymentLine: string;
   buttons: PlanButton[];
+  /** Booking v2 podcast pick, set by the API only when PLANNER_BOOKING_V2 and PLANNER_PODCAST_PICK are both on. */
+  pick?: PodcastPick | null;
 }
 
 const HEADLINE: Record<Band, string> = {

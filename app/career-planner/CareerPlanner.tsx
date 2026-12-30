@@ -14,7 +14,7 @@ import { trackEvent } from "@/app/lib/gtag";
 import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "@/app/lib/podcastTracking";
 import { useFormSecurity } from "@/app/lib/security/client";
 import { gateWhatNext, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT, PLAN_EMAIL_NOTE } from "@/app/lib/planReview";
-import { podcastPick, type PodcastPick } from "@/app/lib/plannerPodcastPick";
+import type { PodcastPick } from "@/app/lib/plannerPodcastPick";
 import { QUESTIONS, REGIONS, CONSENT_TEXT, ANYTHING_ELSE_MAX, DEFAULT_INTRO_HEADLINE, type PlannerAnswers, type CareerPlanV2 } from "@/app/lib/careerPlannerV2";
 
 type ChoiceKey = "why" | "job" | "goal" | "timeframe" | "blocker" | "hours" | "training" | "payment";
@@ -42,8 +42,8 @@ function readTouch(key: string): Record<string, string> | null {
   }
 }
 
-export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false, podcastPick: pickOn = false }: { headline?: string; newYear?: boolean; bookingV2?: boolean; podcastPick?: boolean }) {
-  const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results">("intro");
+export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false }: { headline?: string; newYear?: boolean; bookingV2?: boolean }) {
+  const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results" | "review">("intro");
   const [idx, setIdx] = useState(0);
   const [draft, setDraft] = useState<Draft>({ blockerNote: null });
   // consent: the single required box (flag off). wa / emailOk: the two optional, unticked v2 boxes.
@@ -102,7 +102,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
       if (!j.lead || !j.plan) { setError("Something went wrong. Please try again."); return; }
       try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "career_planner", currency: "GBP", value: 0 }, { eventID: eventId }); } catch {}
       trackEvent("career_planner_complete", { version: 2, band: j.plan.band });
-      setPlan(j.plan); setNextToken(j.nextToken ?? null); setPhase("results");
+      setPlan(j.plan); setNextToken(j.nextToken ?? null); setPhase(bookingV2 ? "review" : "results");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setError("Couldn't send that. Check your connection and try again.");
@@ -170,6 +170,21 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
               </div>
             </div>
           )}
+          {/* Booking v2 result page: same plan, PlanReview instead of NextStep. The
+              podcast pick comes from the server (plan.pick: only when both flags are on). */}
+          {phase === "review" && plan && (() => {
+            const who = { name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() };
+            // At results every question is answered (the steps can't be skipped).
+            const answers = draft as PlannerAnswers;
+            const pick = plan.pick ?? null;
+            const nurture = plan.band === "nurture";
+            return (
+              <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
+                pick={pick && nurture ? pick : null}
+                next={<PlanReview plan={plan} answers={answers} lead={who} nextToken={nextToken}
+                  afterBooked={pick && !nurture ? <PodcastPickBlock pick={pick} heading="Before we speak, one you might like" /> : undefined} />} />
+            );
+          })()}
           {phase === "gate" && (
             <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="grid gap-3">
               <h2 className="font-display font-extrabold text-2xl md:text-3xl text-white leading-tight tracking-tight">Where should we send your plan?</h2>
@@ -208,23 +223,12 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
               <p id="cp-what-next" className="text-soft text-sm text-center mt-1">{gateWhatNext(bookingV2)}</p>
             </form>
           )}
-          {phase === "results" && plan && (() => {
-            const who = { name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() };
-            // At results every question is answered (the steps can't be skipped).
-            const answers = draft as PlannerAnswers;
-            const pick = bookingV2 && pickOn ? podcastPick(answers) : null;
-            const nurture = plan.band === "nurture";
-            return (
-              <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
-                pick={pick && nurture ? pick : null}
-                next={bookingV2 ? (
-                  <PlanReview plan={plan} answers={answers} lead={who} nextToken={nextToken}
-                    afterBooked={pick && !nurture ? <PodcastPickBlock pick={pick} heading="Before we speak, one you might like" /> : undefined} />
-                ) : (
-                  <NextStep plan={plan} answers={draft} lead={who} nextToken={nextToken} />
-                )} />
-            );
-          })()}
+          {phase === "results" && plan && (
+            <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
+              next={<NextStep plan={plan} answers={draft}
+                lead={{ name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() }}
+                nextToken={nextToken} />} />
+          )}
         </div>
       </main>
       <Footer />

@@ -57,6 +57,9 @@ export async function POST(request: NextRequest) {
   try {
     const d = v.data;
     const plan = computeCareerPlanV2(d.answers);
+    // Booking v2 podcast pick: needs both flags (rolling back v2 also stops it). Rides on
+    // the plan, so the result page and the plan email show the same episode.
+    if (podcastPickEnabled()) plan.pick = podcastPick(d.answers);
     const a = d.answers;
 
     const eventId = d.eventId || deterministicEventId("career_planner_lead", d.email);
@@ -142,8 +145,7 @@ export async function POST(request: NextRequest) {
         (async () => {
           if (!process.env.RESEND_API_KEY) return;
           try {
-            // Booking v2 podcast pick: needs both flags, so rolling back v2 also stops it here.
-            const mail = buildCareerPlanEmail(d.firstName, plan, new Date(), podcastPickEnabled() ? podcastPick(a) : undefined);
+            const mail = buildCareerPlanEmail(d.firstName, plan);
             const resend = new Resend(process.env.RESEND_API_KEY);
             await resend.emails.send({
               from: "Callum @ PT Launch Lab <callum@ptlaunchlab.co.uk>",

@@ -25,8 +25,8 @@ function section(label: string, body: string): string {
 <div style="font:15px/1.5 Arial,sans-serif;color:#fff;margin-top:4px">${body}</div></td></tr><tr><td style="height:10px"></td></tr>`;
 }
 
-/** pick: the Career Planner podcast pick (only when PLANNER_BOOKING_V2 and PLANNER_PODCAST_PICK are both on); it replaces the channel P.P.S. */
-export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now: Date = new Date(), pick?: PodcastPick): { subject: string; html: string; text: string } {
+/** pick: the Career Planner podcast pick, by default plan.pick (the API only sets it when PLANNER_BOOKING_V2 and PLANNER_PODCAST_PICK are both on); it replaces the channel P.P.S. */
+export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now: Date = new Date(), pick: PodcastPick | undefined = plan.pick ?? undefined): { subject: string; html: string; text: string } {
   const first = firstName.trim() || "there";
   const title = isNewYearSeason(now) ? "2027 PT Career Plan" : "PT Career Plan";
   const subject = `${first}, here's your ${title}`;

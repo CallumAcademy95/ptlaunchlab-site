@@ -129,8 +129,7 @@ export default function PlanReview({ plan, answers, lead, nextToken, afterBooked
           <BookingFlow
             callType="consultation"
             questions={CALL_TYPES.consultation.questions}
-            prefill={bookingPrefill({ name: lead.name, email: lead.email, phone: lead.phone, why: answers.why ?? null, blocker: answers.blocker ?? null })}
-            token={null}
+            prefill={bookingPrefill({ name: lead.name, email: lead.email, phone: lead.phone, why: answers.why ?? null, blocker: answers.blocker ?? null })} token={null}
             quick={3}
             onSlots={(n) => {
               if (sent.current.slots) return;
