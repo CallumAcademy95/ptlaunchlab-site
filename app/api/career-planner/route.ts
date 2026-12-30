@@ -13,7 +13,11 @@ import { sendOwnerPush, type OwnerPushDb } from "@/app/lib/owner-push";
 import { newLeadPush, pushStatus, type LeadRow } from "@/app/lib/leads";
 import { insertDirect, plannerLead, plannerPushNeeded } from "@/app/lib/directLeads";
 import { signNextToken, nextTokenSecret, NEXT_TOKEN_TTL_MS } from "@/app/lib/plannerNextToken";
-import { podcastPickEnabled, bookingV2Enabled, intakeConsent, mailerliteAllowed, consentRecord } from "@/app/lib/planReview";
+import {
+  podcastPickEnabled, bookingV2Enabled, intakeConsent, mailerliteAllowed, consentRecord,
+  waDeliveryEnabled, waTemplateReady, waDeliveryIntakeConsent, deliveryRecord, planSummary,
+} from "@/app/lib/planReview";
+import { newPlanRef, planRefExpiry } from "@/app/lib/planRef";
 import { podcastPick } from "@/app/lib/plannerPodcastPick";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -43,7 +47,11 @@ export async function POST(request: NextRequest) {
 
   // Booking v2: the plan needs no tick; contact consent is optional and per channel.
   const v2 = bookingV2Enabled();
-  const v = validateCareerPlannerV2(raw, { v2 });
+  // WhatsApp delivery: route A (the result-page button) needs only waOn; route B
+  // (the gate's delivery choice) also needs the approved utility template.
+  const waOn = waDeliveryEnabled();
+  const waB = waTemplateReady();
+  const v = validateCareerPlannerV2(raw, { v2, deliveryChoice: waB });
   if (!v.ok) {
     if (v.silent) {
       logSec({ level: "security", endpoint: ENDPOINT, outcome: "blocked-silent", signals: v.signals, ip, ua: request.headers.get("user-agent") });
@@ -63,6 +71,10 @@ export async function POST(request: NextRequest) {
     const a = d.answers;
 
     const eventId = d.eventId || deterministicEventId("career_planner_lead", d.email);
+    // Saved on the lead BEFORE the page can show the button, so a fast "send" always
+    // has a row to match (the setter app also retries an unknown ref for 10 minutes).
+    const nowIso = new Date().toISOString();
+    const planRef = waOn ? { code: newPlanRef(), expiresAt: planRefExpiry(Date.now()) } : null;
 
     // 1. Save the lead to `leads` (same row shape as /api/lead). A failure pushes
     //    "NOT SAVED" and carries on: the after() chain below is the backstop.
@@ -70,6 +82,8 @@ export async function POST(request: NextRequest) {
       name: d.name, email: d.email, phone: d.phone, band: plan.band, consentAt: d.consentAt,
       answers: a, utm: d.utm, referrer: request.headers.get("referer"),
       ...(d.contact ? { contactConsent: consentRecord(d.contact) } : {}),
+      planRef,
+      planDelivery: deliveryRecord(d.delivery, nowIso),
     });
     let db: ReturnType<typeof getSupabaseAdmin> | null = null;
     try { db = getSupabaseAdmin(); } catch (err) { console.error("[career-planner] supabase not configured:", err); }
@@ -90,7 +104,7 @@ export async function POST(request: NextRequest) {
     // No row (save failed) or no secret: null, and the page still works, it just doesn't record.
     const secret = nextTokenSecret();
     const nextToken = leadId && secret ? signNextToken(leadId, Date.now() + NEXT_TOKEN_TTL_MS, secret) : null;
-    const response = NextResponse.json({ success: true, lead: true, plan, nextToken });
+    const response = NextResponse.json({ success: true, lead: true, plan, nextToken, ...(planRef ? { planRef: planRef.code } : {}) });
     logSec({ level: "security", endpoint: ENDPOINT, outcome: "accepted", signals: [], ip, email_domain: d.email.split("@")[1] });
 
     const userData = {
@@ -109,7 +123,9 @@ export async function POST(request: NextRequest) {
       // Booking v2: the setter opens on WhatsApp, so a lead who didn't tick the
       // WhatsApp box is never handed to it (the owner push below still fires).
       let intakeOk = false;
-      const v2Consent = d.contact ? intakeConsent(d.contact) : null;
+      // WhatsApp delivery: every lead is handed over (their ref must be matchable),
+      // and channels.whatsapp stays the marketing yes (planReview.waDeliveryIntakeConsent).
+      const v2Consent = d.contact ? (waOn ? waDeliveryIntakeConsent(d.contact, nowIso) : intakeConsent(d.contact)) : null;
       const handToSetter = !d.contact || v2Consent !== null;
       if (!handToSetter) console.log("[career-planner] no WhatsApp consent: not handed to Leads Central");
       if (handToSetter) try {
@@ -125,6 +141,12 @@ export async function POST(request: NextRequest) {
           answers: a,
           consent: v2Consent ?? { text: CONSENT_TEXT, at: d.consentAt },
           utm: d.utm,
+          ...(planRef ? {
+            planRef: planRef.code,
+            planRefExpiresAt: planRef.expiresAt,
+            planSummary: planSummary(plan, a.hours),
+            delivery: d.delivery,
+          } : {}),
         });
       } catch (err) {
         console.error("[career-planner] Leads Central intake failed:", d.email, err);
@@ -208,6 +230,7 @@ export async function POST(request: NextRequest) {
                 ...a,
                 consent_at: d.consentAt,
                 ...(d.contact ? { whatsapp_consent_at: d.contact.whatsappAt, email_consent_at: d.contact.emailAt } : {}),
+                ...(d.delivery ? { plan_delivery: d.delivery } : {}),
                 submitted_at: new Date().toISOString(),
               }),
             });
