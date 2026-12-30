@@ -163,7 +163,7 @@ export type PlanDelivery = "whatsapp" | "email";
 export const WA_DELIVERY_TEXT =
   "PT Launch Lab will send your plan to this number on WhatsApp, and reply if you message back. Reply STOP any time.";
 export const WA_SEND_PLAN_LABEL = "Get my plan summary on WhatsApp";
-export const WA_SEND_PLAN_HELP = "Tap below, then press Send in WhatsApp. We'll reply with your plan summary.";
+export const WA_SEND_PLAN_HELP = "Tap the button, then press Send in WhatsApp. We'll reply with your plan summary.";
 export const WA_ON_ITS_WAY = "Your plan summary is on its way to WhatsApp";
 export const NO_MARKETING_TEXT = "No marketing consent given: plan delivery and replies only.";
 
