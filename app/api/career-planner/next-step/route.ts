@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { createRateLimiter, getIP } from "@/app/lib/rate-limit";
 import { getSupabaseAdmin } from "@/app/lib/supabase-admin";
 import { sendCapiEvent, extractRequestUserData } from "@/app/lib/metaCapi";
-import { validateNextStepBody, mergeNextStep, capiEventFor } from "@/app/lib/plannerNextStep";
+import { validateNextStepBody, capiEventFor, contactAlreadySent } from "@/app/lib/plannerNextStep";
+import { writeNextStep, type NextStepDb } from "@/app/lib/plannerNextStepWrite";
 import { verifyNextToken, nextTokenSecret } from "@/app/lib/plannerNextToken";
 
 // POST /api/career-planner/next-step
@@ -27,16 +29,33 @@ export async function POST(request: NextRequest) {
 
   try {
     const db = getSupabaseAdmin();
-    const { data: row, error: readErr } = await db.from("leads").select("id, email, phone, extra").eq("id", leadId).maybeSingle();
-    if (readErr) throw readErr;
-    if (!row) return NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
+    // Compare-and-swap on extra.nextStep.rev (a fresh UUID per write), so overlapping requests (Start
+    // goes out straight away, outside the client queue) never lose each other.
+    const store: NextStepDb = {
+      async read() {
+        const { data, error } = await db.from("leads").select("id, email, phone, extra").eq("id", leadId).maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+      async writeIf(extra, prevRev) {
+        const q = db.from("leads").update({ extra }).eq("id", leadId);
+        const { data, error } = await (prevRev === null
+          ? q.is("extra->nextStep->>rev", null)
+          : q.eq("extra->nextStep->>rev", prevRev)).select("id");
+        if (error) throw error;
+        return (data?.length ?? 0) > 0;
+      },
+    };
+    const w = await writeNextStep(store, v.value, () => new Date().toISOString(), () => randomUUID());
+    if (!w.ok) {
+      if ("busy" in w) return NextResponse.json({ ok: false, error: "busy, try again" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
+    }
+    const row = w.row as { id: string; email: string | null; phone: string | null; extra: unknown };
 
-    const prevBooked = (row.extra as { nextStep?: { booked?: unknown } } | null)?.nextStep?.booked === true;
-    const extra = mergeNextStep(row.extra, v.value, now.toISOString());
-    const { error: upErr } = await db.from("leads").update({ extra }).eq("id", leadId);
-    if (upErr) throw upErr;
-
-    const eventName = v.value.booked && prevBooked ? null : capiEventFor(v.value); // a repeat booked must not fire Schedule again
+    const prevBooked = w.prev?.booked === true;
+    const base = v.value.booked && prevBooked ? null : capiEventFor(v.value); // a repeat booked must not fire Schedule again
+    const eventName = base === "Contact" && contactAlreadySent(w.prev) ? null : base; // nor a repeat WhatsApp tap Contact
     if (eventName) {
       after(async () => {
         try {

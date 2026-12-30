@@ -17,6 +17,8 @@ export type NextStepBody = {
   nextStep?: NextStepChoice;
   booked?: true;
   eventId?: string;
+  /** Client clock (ms), strictly increasing per page. A step older than the stored one is ignored. */
+  seq?: number;
 };
 
 export function showCommitmentCard(band: Band): boolean {
@@ -121,6 +123,10 @@ export function validateNextStepBody(raw: unknown, now: Date): { ok: true; value
     if (typeof r.eventId !== "string" || !r.eventId || r.eventId.length > 100) return { ok: false, error: "bad eventId" };
     value.eventId = r.eventId;
   }
+  if (r.seq !== undefined) {
+    if (typeof r.seq !== "number" || !Number.isSafeInteger(r.seq) || r.seq <= 0) return { ok: false, error: "bad seq" };
+    value.seq = r.seq;
+  }
   if (!value.priceFit && !value.startMonth && !value.nextStep && !value.booked) return { ok: false, error: "nothing to record" };
   return { ok: true, value };
 }
@@ -132,11 +138,39 @@ export function mergeNextStep(extra: unknown, b: NextStepBody, nowIso: string): 
   const next: Record<string, unknown> = { ...prev };
   if (b.priceFit) next.priceFit = b.priceFit;
   if (b.startMonth) next.startMonth = b.startMonth;
-  if (b.nextStep) { next.step = b.nextStep; next.stepAt = nowIso; }
+  // Order rule: a step carrying seq is applied only if it is newer than the stored
+  // one. No seq (a page from before this change) keeps last-arrival-wins.
+  // A row from before contactAt existed: keep its WhatsApp tap as the contact marker
+  // before a later step replaces it, so Contact never fires twice for one lead.
+  if (prev.step === "whatsapp" && typeof prev.contactAt !== "string") {
+    next.contactAt = typeof prev.stepAt === "string" ? prev.stepAt : nowIso;
+  }
+  const prevSeq = typeof prev.stepSeq === "number" ? prev.stepSeq : null;
+  const stale = typeof b.seq === "number" && prevSeq !== null && b.seq <= prevSeq;
+  if (b.nextStep && !stale) {
+    next.step = b.nextStep; next.stepAt = nowIso;
+    if (typeof b.seq === "number") next.stepSeq = b.seq;
+  }
+  // The first WhatsApp tap is a fact whatever the order, and it gates Meta Contact.
+  if (b.nextStep === "whatsapp" && typeof next.contactAt !== "string") next.contactAt = nowIso;
   if (b.booked) { next.booked = true; next.bookedAt = nowIso; }
   delete next.updatedAt;
   next.updatedAt = nowIso;
   return { ...base, nextStep: next };
+}
+
+/** True once Meta Contact has been sent for this lead (contactAt, or a stored whatsapp step from before contactAt existed). */
+export function contactAlreadySent(prevNextStep: unknown): boolean {
+  if (!prevNextStep || typeof prevNextStep !== "object") return false;
+  const p = prevNextStep as Record<string, unknown>;
+  return typeof p.contactAt === "string" || p.step === "whatsapp";
+}
+
+let lastSeq = 0;
+/** Strictly increasing per page: the wall clock, bumped if two writes share a millisecond. */
+export function nextSeq(nowMs: number = Date.now()): number {
+  lastSeq = Math.max(nowMs, lastSeq + 1);
+  return lastSeq;
 }
 
 export function capiEventFor(b: NextStepBody): "Schedule" | "Contact" | null {

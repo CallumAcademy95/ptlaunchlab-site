@@ -61,7 +61,13 @@ test("route: a repeat booked does not fire CAPI Schedule again", () => {
   const r = src("app/api/career-planner/next-step/route.ts");
   assert.match(r, /prevBooked/);
   assert.match(r, /v\.value\.booked && prevBooked \? null : capiEventFor\(v\.value\)/);
-  assert.ok(r.indexOf("const prevBooked") < r.indexOf("mergeNextStep("), "prev booked read before the merge");
+  // prev comes from the same read the compare-and-swap write merged against.
+  assert.match(r, /const prevBooked = w\.prev\?\.booked === true/);
+  assert.ok(r.indexOf("writeNextStep(store") < r.indexOf("const prevBooked"), "prev taken from the write that landed");
+  assert.match(r, /contactAlreadySent\(w\.prev\)/, "a repeat WhatsApp tap does not fire Contact again");
+  assert.match(r, /q\.eq\("extra->nextStep->>rev", prevRev\)/, "conditional write on the revision");
+  assert.match(r, /status: 503/, "gives up with a retryable error, never a blind write");
+  assert.doesNotMatch(r, /writeAlways/);
 });
 
 test("NextStep: neutral WhatsApp copy, dedupe refs, a11y, no gold-filled option, immediate start/whatsapp saves", () => {

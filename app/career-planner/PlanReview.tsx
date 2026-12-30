@@ -13,12 +13,12 @@ import { CALL_TYPES } from "@/app/lib/booking/callTypes";
 import { WHATSAPP_LINK } from "@/app/lib/contactDetails";
 import { trackEvent } from "@/app/lib/gtag";
 import type { CareerPlanV2, PlannerAnswers } from "@/app/lib/careerPlannerV2";
-import { whatsappMessage, whatsappHref, bookingPrefill, type NextStepChoice } from "@/app/lib/plannerNextStep";
+import { whatsappMessage, whatsappHref, bookingPrefill, nextSeq, type NextStepChoice } from "@/app/lib/plannerNextStep";
 import { planReviewCopy, waStartLabel } from "@/app/lib/planReview";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
-type Body = { nextStep?: NextStepChoice; booked?: true; eventId?: string };
+type Body = { nextStep?: NextStepChoice; booked?: true; eventId?: string; seq?: number };
 
 function newEventId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -39,6 +39,7 @@ export default function PlanReview({ plan, answers, lead, nextToken, afterBooked
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const sent = useRef<{ pick?: boolean; contact?: boolean; schedule?: boolean; start?: boolean; seen?: boolean; slots?: boolean }>({});
   const box = useRef<HTMLElement>(null);
+  const contactEventId = useRef<string | null>(null);
 
   function send(body: Body) {
     return fetch("/api/career-planner/next-step", {
@@ -47,13 +48,16 @@ export default function PlanReview({ plan, answers, lead, nextToken, afterBooked
     });
   }
   // Same order guarantee as NextStep: the endpoint reads, merges, then writes.
+  // seq is stamped at the tap, so the server can drop an older step that arrives late
+  // (Start goes straight out, outside the queue).
   function record(body: Body) {
     if (!nextToken) return;
-    queue.current = queue.current.then(() => send(body)).catch(() => {});
+    const stamped = { ...body, seq: nextSeq() };
+    queue.current = queue.current.then(() => send(stamped)).catch(() => {});
   }
   function recordNow(body: Body) {
     if (!nextToken) return;
-    send(body).catch(() => {});
+    send({ ...body, seq: nextSeq() }).catch(() => {});
   }
   function track(step: string, extra: Record<string, string | number> = {}) {
     trackEvent("career_planner_next_step", { step, band: plan.band, v: 2, ...extra });
@@ -77,15 +81,22 @@ export default function PlanReview({ plan, answers, lead, nextToken, afterBooked
   const waHref = whatsappHref(WHATSAPP_LINK, whatsappMessage({ startMonthLabel: waStartLabel(plan), blocker: answers.blocker ?? null }));
 
   function onWhatsApp() {
-    if (sent.current.contact) return; // the link still opens; nothing is re-recorded
+    // Every tap is recorded, so WhatsApp -> time -> WhatsApp ends on "whatsapp". Meta
+    // Contact fires once: the pixel here, and the server checks contactAt for CAPI.
+    const first = !sent.current.contact;
     sent.current.contact = true;
-    const eventId = newEventId("contact");
+    // One event id for every tap: if the first POST is lost, a later tap's CAPI
+    // Contact still deduplicates against the pixel event fired on the first tap.
+    if (!contactEventId.current) contactEventId.current = newEventId("contact");
+    const eventId = contactEventId.current;
     // Through the queue: the endpoint reads, merges, then writes, so a WhatsApp tap
     // right after a time tap must land after the "book" write, or a stale "book" could
     // hold back the setter's opener. The link opens a new tab, so this page stays alive.
     record({ nextStep: "whatsapp", eventId });
-    try { if (typeof window.fbq === "function") window.fbq("track", "Contact", { content_name: "career_planner", content_category: plan.band }, { eventID: eventId }); } catch {}
-    track("whatsapp");
+    if (first) {
+      try { if (typeof window.fbq === "function") window.fbq("track", "Contact", { content_name: "career_planner", content_category: plan.band }, { eventID: eventId }); } catch {}
+      track("whatsapp");
+    }
   }
   function onStart() {
     if (!sent.current.start) { sent.current.start = true; recordNow({ nextStep: "start" }); }
