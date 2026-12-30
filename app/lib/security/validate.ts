@@ -409,7 +409,10 @@ export type CareerPlannerV2Clean = {
   /** Flag off: when the single required box was ticked. Booking v2: the first channel yes, or null (no tick needed to see the plan). */
   consentAt: string | null;
   /** Booking v2 only: per-channel yes/no with times. Null with the flag off. */
-  contact: ContactConsent | null; utm: { source?: string; medium?: string; campaign?: string; content?: string } | null;
+  contact: ContactConsent | null;
+  /** WhatsApp delivery route B: the gate's "where should we send your plan?" choice. Null unless the template is ready. */
+  delivery: "whatsapp" | "email" | null;
+  utm: { source?: string; medium?: string; campaign?: string; content?: string } | null;
   eventId: string | null;
   surname: string;
 };
@@ -420,10 +423,20 @@ const careerPlannerSchemaV2 = careerPlannerSchema.extend({
   contact: z.object({ whatsapp: z.boolean().optional(), email: z.boolean().optional() }).optional(),
 });
 
-export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean } = {}): ValidationResult<CareerPlannerV2Clean> {
-  const parsed = (opts.v2 ? careerPlannerSchemaV2 : careerPlannerSchema).safeParse(raw);
+// WhatsApp delivery route B: the delivery choice is required once the template is approved.
+const careerPlannerSchemaWaB = careerPlannerSchemaV2.extend({
+  delivery: z.enum(["whatsapp", "email"]),
+});
+
+export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean; deliveryChoice?: boolean } = {}): ValidationResult<CareerPlannerV2Clean> {
+  const schema = opts.v2 ? (opts.deliveryChoice ? careerPlannerSchemaWaB : careerPlannerSchemaV2) : careerPlannerSchema;
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const consentMissing = parsed.error.issues.some((i) => i.path[0] === "consent");
+    const deliveryMissing = parsed.error.issues.some((i) => i.path[0] === "delivery");
+    if (deliveryMissing && !consentMissing) {
+      return { ok: false, silent: false, status: 400, error: "Please choose where we should send your plan.", signals: ["no-delivery"] };
+    }
     return { ok: false, silent: false, status: 400,
       error: consentMissing ? "Please tick the box so we can contact you about your plan." : "Please answer every question and fill in your details.",
       signals: ["schema-fail"] };
@@ -456,6 +469,7 @@ export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean } = {
         const contact = contactConsentFrom((parsed.data as { contact?: unknown }).contact, nowIso);
         return { consentAt: contact.whatsappAt ?? contact.emailAt, contact };
       })(),
+      delivery: opts.v2 && opts.deliveryChoice ? ((parsed.data as { delivery?: "whatsapp" | "email" }).delivery ?? null) : null,
       utm: parsed.data.utm ?? null,
       eventId: parsed.data.event_id ?? null,
     },

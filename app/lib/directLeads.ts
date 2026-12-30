@@ -13,6 +13,9 @@ export function plannerLead(d: {
   answers: Record<string, unknown> | object; utm: Record<string, unknown> | null; referrer?: string | null;
   /** Booking v2: per-channel consent (planReview.consentRecord). Absent with the flag off. */
   contactConsent?: Record<string, unknown>;
+  /** WhatsApp delivery: the ref the lead can send us, and the gate choice (planReview.deliveryRecord). */
+  planRef?: { code: string; expiresAt: string } | null;
+  planDelivery?: Record<string, unknown> | null;
 }): CleanLead {
   return {
     name: d.name.trim(),
@@ -23,7 +26,12 @@ export function plannerLead(d: {
     source: "career-planner",
     pagePath: "/career-planner",
     gymSlug: null,
-    extra: { answers: d.answers, band: d.band, consentAt: d.consentAt, ...(d.contactConsent ? { contactConsent: d.contactConsent } : {}) },
+    extra: {
+      answers: d.answers, band: d.band, consentAt: d.consentAt,
+      ...(d.contactConsent ? { contactConsent: d.contactConsent } : {}),
+      ...(d.planRef ? { planRef: d.planRef } : {}),
+      ...(d.planDelivery ? { planDelivery: d.planDelivery } : {}),
+    },
     utm: d.utm ?? {},
     referrer: d.referrer || null,
     isTest: d.name.trim().startsWith("TEST "),

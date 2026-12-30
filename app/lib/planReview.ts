@@ -143,3 +143,60 @@ export function intakeConsent(c: ContactConsent): { text: string; at: string; ch
 export function mailerliteAllowed(c: ContactConsent): boolean {
   return !!c.emailAt;
 }
+
+// ── WhatsApp plan delivery (spec 2026-12-30-planner-whatsapp-delivery-design.md) ──
+// Route A: a click-to-chat button on the result page; the lead sends us their ref
+// and the setter app replies with their plan summary. Route B: a delivery choice
+// at the gate, which only appears once the utility template is approved.
+
+/** Route A + hand-off changes. Needs booking v2 too. */
+export function waDeliveryEnabled(env: Env = process.env): boolean {
+  return bookingV2Enabled(env) && env.PLANNER_WA_DELIVERY === "true";
+}
+
+/** Route B (the gate choice) needs the approved ptll_requested_plan_summary template. */
+export function waTemplateReady(env: Env = process.env): boolean {
+  return waDeliveryEnabled(env) && env.PLANNER_WA_TEMPLATE_READY === "true";
+}
+
+export type PlanDelivery = "whatsapp" | "email";
+export const WA_DELIVERY_TEXT =
+  "PT Launch Lab will send your plan to this number on WhatsApp, and reply if you message back. Reply STOP any time.";
+export const WA_SEND_PLAN_LABEL = "Get my plan summary on WhatsApp";
+export const WA_SEND_PLAN_HELP = "Tap below, then press Send in WhatsApp. We'll reply with your plan summary.";
+export const WA_ON_ITS_WAY = "Your plan summary is on its way to WhatsApp";
+export const NO_MARKETING_TEXT = "No marketing consent given: plan delivery and replies only.";
+
+/** What is saved on the lead (leads.extra.planDelivery). */
+export function deliveryRecord(delivery: PlanDelivery | null, at: string) {
+  if (!delivery) return null;
+  return { channel: delivery, text: delivery === "whatsapp" ? WA_DELIVERY_TEXT : "Email only", at };
+}
+
+const HOURS_SUMMARY: Record<Hours, string> = { lt3: "under 3 hours", "3_5": "3–5 hours", "5_10": "5–10 hours", "10_plus": "10+ hours" };
+
+/** The three lines the WhatsApp reply shows, taken from the plan the page showed. */
+export function planSummary(plan: Pick<CareerPlanV2, "timeline">, hours: Hours): { start: string; qualifyBy: string | null; hours: string } {
+  return { start: plan.timeline.start, qualifyBy: plan.timeline.qualifyBy, hours: HOURS_SUMMARY[hours] ?? "a few hours" };
+}
+
+/**
+ * The consent sent to Leads Central once WhatsApp delivery is on. The lead is always
+ * handed over (so their ref can be matched when they message us). `channels.whatsapp`
+ * stays the MARKETING yes: without it the setter app never starts a WhatsApp chat,
+ * except route B's single requested delivery when `delivery` is "whatsapp".
+ */
+export function waDeliveryIntakeConsent(c: ContactConsent, nowIso: string): { text: string; at: string; channels: { whatsapp: boolean; email: boolean } } {
+  if (c.whatsappAt) return { text: WA_CONSENT_TEXT, at: c.whatsappAt, channels: { whatsapp: true, email: !!c.emailAt } };
+  if (c.emailAt) return { text: EMAIL_CONSENT_TEXT, at: c.emailAt, channels: { whatsapp: false, email: true } };
+  return { text: NO_MARKETING_TEXT, at: nowIso, channels: { whatsapp: false, email: false } };
+}
+
+export type WaSendPlanView = { show: boolean; onItsWay: boolean; label: string; help: string };
+
+/** What the result page shows for route A, given the flags and the gate choice. */
+export function waSendPlanView(opts: { enabled: boolean; templateReady: boolean; ref: string | null; delivery: PlanDelivery | null }): WaSendPlanView {
+  const show = opts.enabled && !!opts.ref;
+  const onItsWay = show && opts.templateReady && opts.delivery === "whatsapp";
+  return { show, onItsWay, label: onItsWay ? "Open WhatsApp now" : WA_SEND_PLAN_LABEL, help: onItsWay ? WA_ON_ITS_WAY : WA_SEND_PLAN_HELP };
+}

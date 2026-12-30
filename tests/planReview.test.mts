@@ -221,7 +221,7 @@ test("wiring: v2 gate has two optional unticked boxes and never blocks the plan 
   const v = src("app/lib/security/validate.ts");
   assert.match(v, /consent: z\.literal\(true\)/, "flag-off schema still requires the tick");
   const r = src("app/api/career-planner/route.ts");
-  assert.match(r, /validateCareerPlannerV2\(raw, \{ v2 \}\)/);
+  assert.match(r, /validateCareerPlannerV2\(raw, \{ v2(, deliveryChoice: waB)? \}\)/);
   assert.match(r, /intakeConsent\(d\.contact\)/);
   assert.match(r, /mailerliteAllowed\(d\.contact\)/);
 });

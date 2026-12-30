@@ -7,13 +7,14 @@ import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import NextStep from "./NextStep";
 import PlanReview from "./PlanReview";
+import WaSendPlan from "./WaSendPlan";
 import ObjectionCapture from "../components/ObjectionCapture";
 import FunnelPricingBlock from "@/app/components/FunnelPricingBlock";
 import PodcastListenLink from "@/app/components/PodcastListenLink";
 import { trackEvent } from "@/app/lib/gtag";
 import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "@/app/lib/podcastTracking";
 import { useFormSecurity } from "@/app/lib/security/client";
-import { gateWhatNext, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT, PLAN_EMAIL_NOTE } from "@/app/lib/planReview";
+import { gateWhatNext, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT, PLAN_EMAIL_NOTE, WA_DELIVERY_TEXT, type PlanDelivery } from "@/app/lib/planReview";
 import type { PodcastPick } from "@/app/lib/plannerPodcastPick";
 import { QUESTIONS, REGIONS, CONSENT_TEXT, ANYTHING_ELSE_MAX, DEFAULT_INTRO_HEADLINE, type PlannerAnswers, type CareerPlanV2 } from "@/app/lib/careerPlannerV2";
 
@@ -42,7 +43,14 @@ function readTouch(key: string): Record<string, string> | null {
   }
 }
 
-export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false }: { headline?: string; newYear?: boolean; bookingV2?: boolean }) {
+export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false, waDelivery = false, waTemplateReady = false }: {
+  headline?: string; newYear?: boolean; bookingV2?: boolean;
+  /** WhatsApp delivery route A (the result-page button). Needs bookingV2. */
+  waDelivery?: boolean;
+  /** Route B (the gate's delivery choice): only once the utility template is approved. */
+  waTemplateReady?: boolean;
+}) {
+  const deliveryChoice = bookingV2 && waDelivery && waTemplateReady;
   const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results" | "review">("intro");
   const [idx, setIdx] = useState(0);
   const [draft, setDraft] = useState<Draft>({ blockerNote: null });
@@ -50,6 +58,9 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
   const [lead, setLead] = useState({ firstName: "", surname: "", email: "", phone: "", consent: false, wa: false, emailOk: false });
   const [plan, setPlan] = useState<CareerPlanV2 | null>(null);
   const [nextToken, setNextToken] = useState<string | null>(null);
+  const [planRef, setPlanRef] = useState<string | null>(null);
+  // Route B: nothing pre-selected (an active choice is the opt-in record).
+  const [delivery, setDelivery] = useState<PlanDelivery | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
@@ -79,6 +90,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
     setError(null);
     if (!lead.firstName.trim() || !lead.email.trim() || !lead.phone.trim()) { setError("Please fill in your first name, email and mobile."); return; }
     if (!bookingV2 && !lead.consent) { setError("Please tick the box so we can contact you about your plan."); return; }
+    if (deliveryChoice && !delivery) { setError("Please choose where we should send your plan."); return; }
     setSubmitting(true);
     if (!eventIdRef.current) {
       eventIdRef.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `cp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -92,6 +104,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
           firstName: lead.firstName.trim(), surname: lead.surname.trim(), email: lead.email.trim().toLowerCase(),
           phone: lead.phone.trim(), event_id: eventId,
           ...(bookingV2 ? { contact: { whatsapp: lead.wa, email: lead.emailOk } } : { consent: lead.consent }),
+          ...(deliveryChoice && delivery ? { delivery } : {}),
           utm: last ? { source: last.utm_source, medium: last.utm_medium, campaign: last.utm_campaign, content: last.utm_content } : null,
           answers: { ...draft, blockerNote: draft.blocker === "other" ? (draft.blockerNote ?? null) : null, anythingElse: draft.anythingElse?.trim() || null },
           [sec.SEC_KEY]: sec.payload(),
@@ -102,7 +115,9 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
       if (!j.lead || !j.plan) { setError("Something went wrong. Please try again."); return; }
       try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "career_planner", currency: "GBP", value: 0 }, { eventID: eventId }); } catch {}
       trackEvent("career_planner_complete", { version: 2, band: j.plan.band });
-      setPlan(j.plan); setNextToken(j.nextToken ?? null); setPhase(bookingV2 ? "review" : "results");
+      setPlan(j.plan); setNextToken(j.nextToken ?? null); setPlanRef(typeof j.planRef === "string" ? j.planRef : null);
+      if (deliveryChoice && delivery) trackEvent("delivery_choice", { choice: delivery, band: j.plan.band, v: 2 });
+      setPhase(bookingV2 ? "review" : "results");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setError("Couldn't send that. Check your connection and try again.");
@@ -181,6 +196,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
             return (
               <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
                 pick={pick && nurture ? pick : null}
+                waSend={<WaSendPlan planRef={planRef} band={plan.band} enabled={bookingV2 && waDelivery} templateReady={deliveryChoice} delivery={delivery} />}
                 next={<PlanReview plan={plan} answers={answers} lead={who} nextToken={nextToken}
                   afterBooked={pick && !nurture ? <PodcastPickBlock pick={pick} heading="Before we speak, one you might like" /> : undefined} />} />
             );
@@ -197,6 +213,19 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
               <input id="cp-email" name="email" required type="email" autoComplete="email" placeholder="Email address" className={INPUT} value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} />
               <label htmlFor="cp-phone" className="sr-only">Mobile</label>
               <input id="cp-phone" name="phone" required type="tel" autoComplete="tel" placeholder="Mobile (07…)" className={INPUT} value={lead.phone} onChange={(e) => setLead({ ...lead, phone: e.target.value })} />
+              {deliveryChoice && (
+                <fieldset id="cp-delivery" className="grid gap-2 mt-1">
+                  <legend className="text-white text-sm font-semibold mb-1">Where should we send your plan?</legend>
+                  <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-delivery-wa">
+                    <input id="cp-delivery-wa" type="radio" name="delivery" value="whatsapp" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={delivery === "whatsapp"} onChange={() => setDelivery("whatsapp")} />
+                    <span><b className="text-white">WhatsApp (recommended)</b> to the number above. <span className="block text-faint">{WA_DELIVERY_TEXT}</span></span>
+                  </label>
+                  <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-delivery-email">
+                    <input id="cp-delivery-email" type="radio" name="delivery" value="email" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={delivery === "email"} onChange={() => setDelivery("email")} />
+                    <span>Email only</span>
+                  </label>
+                </fieldset>
+              )}
               {bookingV2 ? (
                 <fieldset className="grid gap-2.5 mt-1">
                   <legend className="text-soft text-sm mb-1">{PLAN_EMAIL_NOTE} <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy policy</a></legend>
@@ -296,7 +325,7 @@ function PodcastPickBlock({ pick, heading }: { pick: PodcastPick; heading: strin
   );
 }
 
-function Results({ plan, name, newYear, next, pick = null }: { plan: CareerPlanV2; name: string; newYear: boolean; next: React.ReactNode; pick?: PodcastPick | null }) {
+function Results({ plan, name, newYear, next, pick = null, waSend = null }: { plan: CareerPlanV2; name: string; newYear: boolean; next: React.ReactNode; pick?: PodcastPick | null; waSend?: React.ReactNode }) {
   const t = plan.timeline;
   return (
     <div className="grid gap-4">
@@ -307,6 +336,8 @@ function Results({ plan, name, newYear, next, pick = null }: { plan: CareerPlanV
       <Block label="Your timeline">
         <ul className="grid gap-1"><li><b>Start:</b> {t.start}</li><li><b>Qualify:</b> {t.qualify} <span className="text-faint">(the course takes 8–16 weeks)</span></li>{t.qualifyBy && <li><b>Could be qualified by:</b> around {t.qualifyBy}, if you keep to your study hours</li>}<li><b>Then:</b> {t.next}</li></ul>
       </Block>
+      {/* WhatsApp delivery route A: straight after the useful lines, above the review block. */}
+      {waSend}
       {/* The next step sits straight after the timeline: at the bottom of the page almost nobody reached it. */}
       {next}
       <Block label={`Your biggest concern: ${plan.concern.title}`}>{plan.concern.answer}</Block>
