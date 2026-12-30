@@ -4,6 +4,7 @@
 import { isNewYearSeason, type CareerPlanV2 } from "./careerPlannerV2.ts";
 import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "./podcastTracking.ts";
 import type { PodcastPick } from "./plannerPodcastPick.ts";
+import { bookingV2Enabled } from "./planReview.ts";
 
 const NAVY = "#072B4A"; const NAVY_DEEP = "#051D33"; const CARD = "#0D3559"; const GOLD = "#F5C518"; const SOFT = "#B4C2D6";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -26,7 +27,9 @@ function section(label: string, body: string): string {
 }
 
 /** pick: the Career Planner podcast pick, by default plan.pick (the API only sets it when PLANNER_BOOKING_V2 and PLANNER_PODCAST_PICK are both on); it replaces the channel P.P.S. */
-export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now: Date = new Date(), pick: PodcastPick | undefined = plan.pick ?? undefined): { subject: string; html: string; text: string } {
+export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now: Date = new Date(), pick: PodcastPick | undefined = plan.pick ?? undefined, bookingV2: boolean = bookingV2Enabled()): { subject: string; html: string; text: string } {
+  // Booking v2 names the call the same as the planner does; flag off keeps the old label.
+  const callLabel = bookingV2 ? "Book your PT Plan Review with Callum (30 min)" : "Talk your plan through with Callum (30 min)";
   const first = firstName.trim() || "there";
   const title = isNewYearSeason(now) ? "2027 PT Career Plan" : "PT Career Plan";
   const subject = `${first}, here's your ${title}`;
@@ -52,7 +55,7 @@ export function buildCareerPlanEmail(firstName: string, plan: CareerPlanV2, now:
     "",
     `SESSION RATES IN ${plan.rateRange.region.toUpperCase()}\nPTs typically charge £${plan.rateRange.low}–£${plan.rateRange.high} a session (PT Launch Lab estimate).`,
     "",
-    `Talk your plan through with Callum (30 min): ${CALL}`,
+    `${callLabel}: ${CALL}`,
     "",
     "Callum",
     "PT Launch Lab",
@@ -75,7 +78,7 @@ ${section("Your timeline", `Start: ${esc(t.start)}<br>Qualify: ${esc(t.qualify)}
 ${section(`Your biggest concern: ${plan.concern.title}`, esc(plan.concern.answer))}
 ${section("What you get", `NCFE Level 2 and Level 3 (Ofqual regulated, CIMSPA recognised), studied online with a personal tutor.<br><br><b>Business mentorship included:</b><br>${MENTORSHIP.map((m) => `• ${esc(m)}`).join("<br>")}`)}
 ${section(`Session rates in ${plan.rateRange.region}`, `PTs typically charge £${plan.rateRange.low}–£${plan.rateRange.high} a session <span style="color:${SOFT}">(PT Launch Lab estimate)</span>`)}
-<tr><td style="padding:10px 20px"><a href="${CALL}" style="display:inline-block;background:${GOLD};color:${NAVY};font:700 15px Arial,sans-serif;padding:12px 20px;border-radius:6px;text-decoration:none">Talk your plan through with Callum (30 min)</a></td></tr>
+<tr><td style="padding:10px 20px"><a href="${CALL}" style="display:inline-block;background:${GOLD};color:${NAVY};font:700 15px Arial,sans-serif;padding:12px 20px;border-radius:6px;text-decoration:none">${callLabel}</a></td></tr>
 <tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:18px 20px 0">Callum<br>PT Launch Lab</td></tr>
 <tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:14px 20px 0">P.S. Rather look around first? <a href="${COURSE}" style="color:#fff">See what the course covers</a>.</td></tr>
 <tr><td style="font:14px Arial,sans-serif;color:${SOFT};padding:10px 20px 0">${pick

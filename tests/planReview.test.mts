@@ -225,3 +225,9 @@ test("wiring: v2 gate has two optional unticked boxes and never blocks the plan 
   assert.match(r, /intakeConsent\(d\.contact\)/);
   assert.match(r, /mailerliteAllowed\(d\.contact\)/);
 });
+
+test("PlanReview: the WhatsApp write goes through the ordered queue, so it lands after a 'book' write", () => {
+  const s = src("app/career-planner/PlanReview.tsx");
+  assert.match(s, /record\(\{ nextStep: "whatsapp", eventId \}\)/);
+  assert.doesNotMatch(s, /recordNow\(\{ nextStep: "whatsapp"/);
+});

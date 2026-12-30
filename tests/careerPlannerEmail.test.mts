@@ -103,3 +103,17 @@ test("the email picks up plan.pick by default; a plan without one keeps the chan
   const none = buildCareerPlanEmail("Sarah", { ...plan, pick: null }, new Date("2026-10-06T12:00:00Z"));
   assert.match(none.text, /Follow our podcast on YouTube/);
 });
+
+test("booking v2 names the call 'PT Plan Review' in text and html; flag off keeps the old label", () => {
+  const at = new Date("2026-10-06T12:00:00Z");
+  const on = buildCareerPlanEmail("Sarah", plan, at, undefined, true);
+  const off = buildCareerPlanEmail("Sarah", plan, at, undefined, false);
+  for (const s of [on.text, on.html]) {
+    assert.ok(s.includes("Book your PT Plan Review with Callum (30 min)"));
+    assert.ok(!s.includes("Talk your plan through with Callum"));
+  }
+  for (const s of [off.text, off.html]) {
+    assert.ok(s.includes("Talk your plan through with Callum (30 min)"));
+    assert.ok(!s.includes("PT Plan Review"));
+  }
+});

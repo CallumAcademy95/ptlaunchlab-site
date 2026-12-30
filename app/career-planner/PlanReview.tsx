@@ -80,7 +80,10 @@ export default function PlanReview({ plan, answers, lead, nextToken, afterBooked
     if (sent.current.contact) return; // the link still opens; nothing is re-recorded
     sent.current.contact = true;
     const eventId = newEventId("contact");
-    recordNow({ nextStep: "whatsapp", eventId });
+    // Through the queue: the endpoint reads, merges, then writes, so a WhatsApp tap
+    // right after a time tap must land after the "book" write, or a stale "book" could
+    // hold back the setter's opener. The link opens a new tab, so this page stays alive.
+    record({ nextStep: "whatsapp", eventId });
     try { if (typeof window.fbq === "function") window.fbq("track", "Contact", { content_name: "career_planner", content_category: plan.band }, { eventID: eventId }); } catch {}
     track("whatsapp");
   }
