@@ -1,6 +1,7 @@
 // Free call times. Pure: settings + busy intervals + "now" in, start times out.
 // Works in Europe/London wall time; every interval is epoch ms.
 import { londonDate, londonWallToUtc, addDays, weekdayOf } from "./london.ts";
+import { isBookableDate } from "./bankHolidays.ts";
 
 export interface Block { start: string; end: string }
 export interface Rules {
@@ -28,6 +29,9 @@ export function computeSlots(rules: Rules, busy: Interval[], booked: Interval[],
   for (let i = 0; i < rules.horizonDays; i++) {
     const day = addDays(today, i);
     if (isDayOff(day, rules.daysOff)) continue;
+    // England & Wales bank holidays are never offered, whatever the weekly hours say.
+    // Past the end of the holiday list, days are closed (fail safe, logged once).
+    if (!isBookableDate(day)) continue;
     if (rules.maxPerDay != null && booked.filter((b) => londonDate(b.start) === day).length >= rules.maxPerDay) continue;
     for (const block of rules.weeklyHours[String(weekdayOf(day))] ?? []) {
       const end = londonWallToUtc(day, block.end);
