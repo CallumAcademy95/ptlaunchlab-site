@@ -20,6 +20,7 @@ import {
   WHY_VALUES, JOB_VALUES, GOAL_VALUES, TIMEFRAME_VALUES, BLOCKER_VALUES, HOURS_VALUES,
   TRAINING_VALUES, PAYMENT_VALUES, REGIONS, isUkMobileE164, cleanAnythingElse, type PlannerAnswers,
 } from "../careerPlannerV2";
+import { contactConsentFrom, type ContactConsent } from "../planReview";
 import { hasReachableContact, isSelfReferral } from "./referralRules";
 
 const secSchema = z.object({
@@ -405,13 +406,22 @@ export function validateLiveRegister(raw: unknown): ValidationResult<LiveRegiste
 
 export type CareerPlannerV2Clean = {
   name: string; firstName: string; email: string; phone: string; answers: PlannerAnswers;
-  consentAt: string; utm: { source?: string; medium?: string; campaign?: string; content?: string } | null;
+  /** Flag off: when the single required box was ticked. Booking v2: the first channel yes, or null (no tick needed to see the plan). */
+  consentAt: string | null;
+  /** Booking v2 only: per-channel yes/no with times. Null with the flag off. */
+  contact: ContactConsent | null; utm: { source?: string; medium?: string; campaign?: string; content?: string } | null;
   eventId: string | null;
   surname: string;
 };
 
-export function validateCareerPlannerV2(raw: unknown): ValidationResult<CareerPlannerV2Clean> {
-  const parsed = careerPlannerSchema.safeParse(raw);
+// Booking v2: the plan is shown without a tick; contact is two optional per-channel choices.
+const careerPlannerSchemaV2 = careerPlannerSchema.extend({
+  consent: z.boolean().optional(),
+  contact: z.object({ whatsapp: z.boolean().optional(), email: z.boolean().optional() }).optional(),
+});
+
+export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean } = {}): ValidationResult<CareerPlannerV2Clean> {
+  const parsed = (opts.v2 ? careerPlannerSchemaV2 : careerPlannerSchema).safeParse(raw);
   if (!parsed.success) {
     const consentMissing = parsed.error.issues.some((i) => i.path[0] === "consent");
     return { ok: false, silent: false, status: 400,
@@ -440,7 +450,12 @@ export function validateCareerPlannerV2(raw: unknown): ValidationResult<CareerPl
       email: ec.normalised!,
       phone: pc.normalised!,
       answers: { ...a, blockerNote: a.blocker === "other" ? a.blockerNote?.trim() || null : null, town: a.town.trim(), anythingElse: cleanAnythingElse(a.anythingElse) },
-      consentAt: new Date().toISOString(),
+      ...(() => {
+        const nowIso = new Date().toISOString();
+        if (!opts.v2) return { consentAt: nowIso, contact: null };
+        const contact = contactConsentFrom((parsed.data as { contact?: unknown }).contact, nowIso);
+        return { consentAt: contact.whatsappAt ?? contact.emailAt, contact };
+      })(),
       utm: parsed.data.utm ?? null,
       eventId: parsed.data.event_id ?? null,
     },

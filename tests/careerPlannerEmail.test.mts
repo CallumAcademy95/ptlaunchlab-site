@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCareerPlanEmail } from "../app/lib/careerPlannerEmail.ts";
 import { computeCareerPlanV2 } from "../app/lib/careerPlannerV2.ts";
+import { readFileSync } from "node:fs";
 
 const plan = computeCareerPlanV2({ why: "outgrown_job", job: "desk", goal: "part_time", timeframe: "30_days",
   blocker: "clients", blockerNote: null, hours: "5_10", training: "regular", region: "Leeds" as never, town: "Leeds", payment: "monthly" },
@@ -60,4 +61,36 @@ test("the YouTube link comes last, as plain text after the course link", () => {
 
 test("escapes HTML in the name", () => {
   assert.ok(!buildCareerPlanEmail("<b>x</b>", plan).html.includes("<b>x</b>"));
+});
+
+// Booking v2 podcast pick (spec 2026-12-30-planner-booking-v2-design.md §5).
+import { podcastPick } from "../app/lib/plannerPodcastPick.ts";
+import { podcastPickEnabled } from "../app/lib/planReview.ts";
+
+test("no pick: the P.P.S. is still the channel link (flags off = today's email)", () => {
+  const e = buildCareerPlanEmail("Sarah", plan, new Date("2026-10-06T12:00:00Z"));
+  assert.match(e.text, /P\.P\.S\. Want to hear what the job is really like\? Follow our podcast on YouTube: https:\/\/www\.youtube\.com\/@ptlaunchlab/);
+  assert.match(e.html, /Follow our podcast on YouTube<\/a>/);
+});
+
+test("with a pick: the P.P.S. is the chosen episode, in both text and html, and the channel link goes", () => {
+  const pick = podcastPick({ blocker: "clients", job: "desk", goal: "part_time" });
+  const e = buildCareerPlanEmail("Sarah", plan, new Date("2026-10-06T12:00:00Z"), pick);
+  for (const body of [e.text, e.html]) {
+    assert.ok(body.includes(pick.url));
+    assert.ok(body.includes("Luke Whiston"));
+    assert.ok(!/Follow our podcast on YouTube/.test(body));
+    assert.ok(!/£200|income|guarantee/i.test(body));
+  }
+});
+
+test("the route only passes a pick when both flags are on (all four combinations)", () => {
+  const combos: [string | undefined, string | undefined, boolean][] = [
+    [undefined, undefined, false], ["true", undefined, false], [undefined, "true", false], ["true", "true", true],
+  ];
+  for (const [v2, pick, want] of combos) {
+    assert.equal(podcastPickEnabled({ PLANNER_BOOKING_V2: v2, PLANNER_PODCAST_PICK: pick }), want, `${v2}/${pick}`);
+  }
+  const route = readFileSync(new URL("../app/api/career-planner/route.ts", import.meta.url), "utf8");
+  assert.match(route, /buildCareerPlanEmail\(d\.firstName, plan, new Date\(\), podcastPickEnabled\(\) \? podcastPick\(a\) : undefined\)/);
 });

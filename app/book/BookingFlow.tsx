@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CallType, Question } from "@/app/lib/booking/callTypes";
 import PhoneCallbackForm from "@/app/book-call/components/PhoneCallbackForm";
 import { CALLER_DISPLAY } from "@/app/lib/contactDetails";
@@ -12,7 +12,15 @@ type Prefill = { name: string | null; email: string | null; phone: string | null
 const dayKey = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 const timeOnly = (label: string) => label.split(", ").pop() ?? label;
 
-export default function BookingFlow({ callType, questions, prefill, token, onBooked }: { callType: CallType; questions: Question[]; prefill: Prefill; token: string | null; onBooked?: (r: { label: string }) => void }) {
+// Optional, all off by default (every /book/* caller is unchanged):
+// - quick: first view shows the next N free times, with "More times" for the day tabs.
+// - onPick: a time was tapped (the Career Planner records "book" here, not on view).
+// - onSlots: the slot count once loaded (0 = none / failed), for "times shown" tracking.
+// - afterBooked: extra content inside the course-call confirmation.
+export default function BookingFlow({ callType, questions, prefill, token, onBooked, quick, onPick, onSlots, afterBooked }: {
+  callType: CallType; questions: Question[]; prefill: Prefill; token: string | null; onBooked?: (r: { label: string }) => void;
+  quick?: number; onPick?: () => void; onSlots?: (n: number) => void; afterBooked?: ReactNode;
+}) {
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [day, setDay] = useState<string | null>(null);
@@ -22,10 +30,22 @@ export default function BookingFlow({ callType, questions, prefill, token, onBoo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ label: string; phone: string; manageUrl: string | null } | null>(null);
+  const [showAll, setShowAll] = useState(!quick);
+  const slotsReported = useRef(false);
+  function reportSlots(n: number) {
+    if (slotsReported.current) return;
+    slotsReported.current = true;
+    onSlots?.(n);
+  }
+  function choose(s: Slot) {
+    setPick(s);
+    onPick?.();
+  }
 
   async function load() {
     const r = await fetch(`/api/booking/slots?type=${callType}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null);
-    if (!r?.ok || !Array.isArray(r.slots) || r.slots.length === 0) { setUnavailable(true); return; }
+    if (!r?.ok || !Array.isArray(r.slots) || r.slots.length === 0) { setUnavailable(true); reportSlots(0); return; }
+    reportSlots(r.slots.length);
     setSlots(r.slots);
     setDay(dayKey(r.slots[0].iso));
   }
@@ -68,7 +88,7 @@ export default function BookingFlow({ callType, questions, prefill, token, onBoo
 
   if (done) {
     // Course calls get the "prepare for your call" page; gym partner calls keep the short card.
-    if (callType === "consultation") return <CallPrep label={done.label} phone={done.phone} manageUrl={done.manageUrl} />;
+    if (callType === "consultation") return <CallPrep label={done.label} phone={done.phone} manageUrl={done.manageUrl}>{afterBooked}</CallPrep>;
     return (
       <div className="bg-card border border-gold/40 rounded-2xl p-6">
         <h2 className="text-white font-bold text-xl mb-2">Booked</h2>
@@ -94,7 +114,21 @@ export default function BookingFlow({ callType, questions, prefill, token, onBoo
 
   return (
     <div>
-      {!pick ? (
+      {!pick && !showAll ? (
+        <div id="bf-quick">
+          <p className="text-white font-semibold text-sm mb-2">Next free times <span className="text-soft/60 font-normal">(UK time)</span></p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {slots.slice(0, quick).map((s) => (
+              <button key={s.iso} type="button" onClick={() => choose(s)}
+                className="px-3 py-3 rounded-lg bg-gold/10 border border-gold text-white text-sm font-semibold hover:brightness-110">{s.label}</button>
+            ))}
+          </div>
+          {slots.length > (quick ?? 0) && (
+            <button type="button" id="bf-more" onClick={() => setShowAll(true)} className="mt-3 text-gold underline text-sm">More times</button>
+          )}
+          {error && <p className="text-red-300 text-sm mt-4">{error}</p>}
+        </div>
+      ) : !pick ? (
         <>
           <div className="flex gap-2 overflow-x-auto pb-2 mb-4" role="tablist" aria-label="Day">
             {days.map((d) => (
@@ -105,7 +139,7 @@ export default function BookingFlow({ callType, questions, prefill, token, onBoo
           <p className="text-soft/60 text-xs mb-3">Times are UK time.</p>
           <div className="grid grid-cols-3 gap-2">
             {slots.filter((s) => dayKey(s.iso) === day).map((s) => (
-              <button key={s.iso} onClick={() => setPick(s)} className="px-3 py-3 rounded-lg bg-card border border-white/10 text-white text-sm font-semibold hover:border-gold">{timeOnly(s.label)}</button>
+              <button key={s.iso} onClick={() => choose(s)} className="px-3 py-3 rounded-lg bg-card border border-white/10 text-white text-sm font-semibold hover:border-gold">{timeOnly(s.label)}</button>
             ))}
           </div>
           {error && <p className="text-red-300 text-sm mt-4">{error}</p>}

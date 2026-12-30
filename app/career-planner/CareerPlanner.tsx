@@ -6,12 +6,15 @@ import Image from "next/image";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import NextStep from "./NextStep";
+import PlanReview from "./PlanReview";
 import ObjectionCapture from "../components/ObjectionCapture";
 import FunnelPricingBlock from "@/app/components/FunnelPricingBlock";
 import PodcastListenLink from "@/app/components/PodcastListenLink";
 import { trackEvent } from "@/app/lib/gtag";
 import { PODCAST_YOUTUBE_SUBSCRIBE_URL } from "@/app/lib/podcastTracking";
 import { useFormSecurity } from "@/app/lib/security/client";
+import { gateWhatNext, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT, PLAN_EMAIL_NOTE } from "@/app/lib/planReview";
+import { podcastPick, type PodcastPick } from "@/app/lib/plannerPodcastPick";
 import { QUESTIONS, REGIONS, CONSENT_TEXT, ANYTHING_ELSE_MAX, DEFAULT_INTRO_HEADLINE, type PlannerAnswers, type CareerPlanV2 } from "@/app/lib/careerPlannerV2";
 
 type ChoiceKey = "why" | "job" | "goal" | "timeframe" | "blocker" | "hours" | "training" | "payment";
@@ -39,11 +42,12 @@ function readTouch(key: string): Record<string, string> | null {
   }
 }
 
-export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false }: { headline?: string; newYear?: boolean }) {
+export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false, podcastPick: pickOn = false }: { headline?: string; newYear?: boolean; bookingV2?: boolean; podcastPick?: boolean }) {
   const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results">("intro");
   const [idx, setIdx] = useState(0);
   const [draft, setDraft] = useState<Draft>({ blockerNote: null });
-  const [lead, setLead] = useState({ firstName: "", surname: "", email: "", phone: "", consent: false });
+  // consent: the single required box (flag off). wa / emailOk: the two optional, unticked v2 boxes.
+  const [lead, setLead] = useState({ firstName: "", surname: "", email: "", phone: "", consent: false, wa: false, emailOk: false });
   const [plan, setPlan] = useState<CareerPlanV2 | null>(null);
   const [nextToken, setNextToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -74,7 +78,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
     if (submitting) return;
     setError(null);
     if (!lead.firstName.trim() || !lead.email.trim() || !lead.phone.trim()) { setError("Please fill in your first name, email and mobile."); return; }
-    if (!lead.consent) { setError("Please tick the box so we can contact you about your plan."); return; }
+    if (!bookingV2 && !lead.consent) { setError("Please tick the box so we can contact you about your plan."); return; }
     setSubmitting(true);
     if (!eventIdRef.current) {
       eventIdRef.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `cp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -86,7 +90,8 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           firstName: lead.firstName.trim(), surname: lead.surname.trim(), email: lead.email.trim().toLowerCase(),
-          phone: lead.phone.trim(), consent: lead.consent, event_id: eventId,
+          phone: lead.phone.trim(), event_id: eventId,
+          ...(bookingV2 ? { contact: { whatsapp: lead.wa, email: lead.emailOk } } : { consent: lead.consent }),
           utm: last ? { source: last.utm_source, medium: last.utm_medium, campaign: last.utm_campaign, content: last.utm_content } : null,
           answers: { ...draft, blockerNote: draft.blocker === "other" ? (draft.blockerNote ?? null) : null, anythingElse: draft.anythingElse?.trim() || null },
           [sec.SEC_KEY]: sec.payload(),
@@ -177,24 +182,49 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
               <input id="cp-email" name="email" required type="email" autoComplete="email" placeholder="Email address" className={INPUT} value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} />
               <label htmlFor="cp-phone" className="sr-only">Mobile</label>
               <input id="cp-phone" name="phone" required type="tel" autoComplete="tel" placeholder="Mobile (07…)" className={INPUT} value={lead.phone} onChange={(e) => setLead({ ...lead, phone: e.target.value })} />
-              <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-consent">
-                <input id="cp-consent" type="checkbox" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} />
-                <span>{CONSENT_TEXT} <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy policy</a></span>
-              </label>
+              {bookingV2 ? (
+                <fieldset className="grid gap-2.5 mt-1">
+                  <legend className="text-soft text-sm mb-1">{PLAN_EMAIL_NOTE} <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy policy</a></legend>
+                  <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-consent-wa">
+                    <input id="cp-consent-wa" type="checkbox" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={lead.wa} onChange={(e) => setLead({ ...lead, wa: e.target.checked })} />
+                    <span>{WA_CONSENT_TEXT}</span>
+                  </label>
+                  <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-consent-email">
+                    <input id="cp-consent-email" type="checkbox" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={lead.emailOk} onChange={(e) => setLead({ ...lead, emailOk: e.target.checked })} />
+                    <span>{EMAIL_CONSENT_TEXT}</span>
+                  </label>
+                </fieldset>
+              ) : (
+                <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-consent">
+                  <input id="cp-consent" type="checkbox" className={`mt-1 accent-[#F5C518] ${FOCUS}`} checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} />
+                  <span>{CONSENT_TEXT} <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy policy</a></span>
+                </label>
+              )}
               {error && <p role="alert" className="text-red-300 text-sm">{error}</p>}
               <div className="flex gap-3 mt-2">
                 <button type="button" onClick={back} className={`px-6 py-3.5 rounded-full border border-white/15 text-soft font-semibold text-sm hover:border-white/30 transition-all ${FOCUS}`}>← Back</button>
                 <button type="submit" disabled={submitting} className={`flex-1 py-3.5 rounded-full bg-gold text-deep font-bold text-base hover:brightness-110 transition-all disabled:opacity-60 ${FOCUS}`}>{submitting ? "Building your plan…" : "Show my plan →"}</button>
               </div>
-              <p id="cp-what-next" className="text-soft text-sm text-center mt-1">What happens next: you&apos;ll see your plan straight away and we&apos;ll email you a copy. Then someone from our team will WhatsApp you to talk it through and, if you&apos;d like, arrange a short call.</p>
+              <p id="cp-what-next" className="text-soft text-sm text-center mt-1">{gateWhatNext(bookingV2)}</p>
             </form>
           )}
-          {phase === "results" && plan && (
-            <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
-              next={<NextStep plan={plan} answers={draft}
-                lead={{ name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() }}
-                nextToken={nextToken} />} />
-          )}
+          {phase === "results" && plan && (() => {
+            const who = { name: `${lead.firstName.trim()} ${lead.surname.trim()}`.trim(), email: lead.email.trim().toLowerCase(), phone: lead.phone.trim() };
+            // At results every question is answered (the steps can't be skipped).
+            const answers = draft as PlannerAnswers;
+            const pick = bookingV2 && pickOn ? podcastPick(answers) : null;
+            const nurture = plan.band === "nurture";
+            return (
+              <Results plan={plan} name={lead.firstName.trim()} newYear={newYear}
+                pick={pick && nurture ? pick : null}
+                next={bookingV2 ? (
+                  <PlanReview plan={plan} answers={answers} lead={who} nextToken={nextToken}
+                    afterBooked={pick && !nurture ? <PodcastPickBlock pick={pick} heading="Before we speak, one you might like" /> : undefined} />
+                ) : (
+                  <NextStep plan={plan} answers={draft} lead={who} nextToken={nextToken} />
+                )} />
+            );
+          })()}
         </div>
       </main>
       <Footer />
@@ -248,7 +278,21 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Results({ plan, name, newYear, next }: { plan: CareerPlanV2; name: string; newYear: boolean; next: React.ReactNode }) {
+function PodcastPickBlock({ pick, heading }: { pick: PodcastPick; heading: string }) {
+  return (
+    <section id="cp-pick" className="rounded-xl bg-base border border-white/10 p-5" aria-labelledby="cp-pick-h">
+      <h3 id="cp-pick-h" className="text-gold text-xs font-semibold uppercase tracking-widest mb-2">{heading}</h3>
+      <p className="text-soft leading-relaxed">{pick.reason}</p>
+      <PodcastListenLink href={pick.url} platform="youtube" episode={pick.episode.slug} placement={`career_planner_pick_${pick.rule}`}
+        className={`mt-4 inline-flex items-center gap-3 rounded-full border border-white/25 px-5 py-3 text-white text-sm font-semibold hover:border-gold/40 ${FOCUS}`}>
+        <svg aria-hidden="true" viewBox="0 0 28 20" className="h-4 w-auto shrink-0"><rect width="28" height="20" rx="5" fill="#E62117" /><path d="M11 5.5v9l8-4.5z" fill="#fff" /></svg>
+        <span>Watch: {pick.episode.title}</span>
+      </PodcastListenLink>
+    </section>
+  );
+}
+
+function Results({ plan, name, newYear, next, pick = null }: { plan: CareerPlanV2; name: string; newYear: boolean; next: React.ReactNode; pick?: PodcastPick | null }) {
   const t = plan.timeline;
   return (
     <div className="grid gap-4">
@@ -271,16 +315,17 @@ function Results({ plan, name, newYear, next }: { plan: CareerPlanV2; name: stri
         PTs typically charge £{plan.rateRange.low}–£{plan.rateRange.high} a session. <span className="text-faint">(PT Launch Lab estimate)</span>
       </Block>
       <p className="text-soft">{plan.paymentLine}</p>
-      <div className="mt-2"><FunnelPricingBlock /></div>
-      {/* Below the call, WhatsApp and price on purpose: it sends people off to YouTube. */}
-      <Block label="Still thinking it over?">
+      <div id="cp-fees" className="mt-2 scroll-mt-24"><FunnelPricingBlock /></div>
+      {/* Below the call, WhatsApp and price on purpose: it sends people off to YouTube.
+          Booking v2 with the pick on: nurture leads get one episode chosen from their answers instead. */}
+      {pick ? <PodcastPickBlock pick={pick} heading="Something to listen to while you think it over" /> : <Block label="Still thinking it over?">
         <p>On our podcast, PTs, gym owners and career changers talk about what the job is really like.</p>
         <PodcastListenLink href={PODCAST_YOUTUBE_SUBSCRIBE_URL} platform="youtube" episode="show" placement="career_planner_result"
           className={`mt-4 inline-flex items-center gap-3 rounded-full border border-white/25 px-5 py-3 text-white text-sm font-semibold hover:border-gold/40 ${FOCUS}`}>
           <svg aria-hidden="true" viewBox="0 0 28 20" className="h-4 w-auto"><rect width="28" height="20" rx="5" fill="#E62117" /><path d="M11 5.5v9l8-4.5z" fill="#fff" /></svg>
           Follow us on YouTube
         </PodcastListenLink>
-      </Block>
+      </Block>}
       <div className="mt-2">
         <ObjectionCapture
           context="career_planner_result"

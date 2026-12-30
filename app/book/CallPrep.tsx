@@ -3,14 +3,15 @@
 // sell. Copy lives in app/lib/booking/callPrep.ts (tested against the copy rules).
 // The video block only renders when NEXT_PUBLIC_CALL_PREP_VIDEO_URL is set to a
 // YouTube link or an https video file; unset means no block at all.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { CALLER_DISPLAY, WHATSAPP_LINK } from "@/app/lib/contactDetails";
 import { PREP_COPY as C, callPrepVideo, whatsappMoveHref } from "@/app/lib/booking/callPrep";
 
 const VIDEO = callPrepVideo(process.env.NEXT_PUBLIC_CALL_PREP_VIDEO_URL);
 const CALLER_TEL = `+44${CALLER_DISPLAY.replace(/\s/g, "").replace(/^0/, "")}`;
 
-export default function CallPrep({ label, phone, manageUrl }: { label: string; phone: string; manageUrl: string | null }) {
+// children: optional extra block straight after the confirmation (the Career Planner podcast pick).
+export default function CallPrep({ label, phone, manageUrl, children }: { label: string; phone: string; manageUrl: string | null; children?: ReactNode }) {
   const top = useRef<HTMLDivElement>(null);
   // The form it replaces can be a long way down the page (the Career Planner), so
   // bring the confirmation into view.
@@ -37,6 +38,8 @@ export default function CallPrep({ label, phone, manageUrl }: { label: string; p
           )}
         </div>
       </section>
+
+      {children}
 
       {VIDEO && (
         <section className="bg-card border border-white/10 rounded-2xl p-3 sm:p-4" aria-labelledby="prep-video">

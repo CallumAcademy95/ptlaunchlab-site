@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CareerPlanner from "./CareerPlanner";
 import { introHeadlineFor, isNewYearSeason } from "@/app/lib/careerPlannerV2";
+import { bookingV2Enabled, podcastPickEnabled } from "@/app/lib/planReview";
 
 export const metadata: Metadata = {
   title: "Free PT Career Plan | PT Launch Lab",
@@ -22,5 +23,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const content = Array.isArray(sp.utm_content) ? sp.utm_content[0] : sp.utm_content;
   const newYear = isNewYearSeason();
-  return <CareerPlanner headline={introHeadlineFor(content, newYear)} newYear={newYear} />;
+  // Booking v2 flags are server env (no NEXT_PUBLIC_, no rebuild to flip); both default off.
+  return <CareerPlanner headline={introHeadlineFor(content, newYear)} newYear={newYear} bookingV2={bookingV2Enabled()} podcastPick={podcastPickEnabled()} />;
 }
