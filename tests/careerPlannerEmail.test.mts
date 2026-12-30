@@ -93,7 +93,8 @@ test("the route only passes a pick when both flags are on (all four combinations
   }
   const route = readFileSync(new URL("../app/api/career-planner/route.ts", import.meta.url), "utf8");
   assert.match(route, /if \(podcastPickEnabled\(\)\) plan\.pick = podcastPick\(d\.answers\);/);
-  assert.match(route, /buildCareerPlanEmail\(d\.firstName, plan\)/, "the email reads plan.pick");
+  // pick is left undefined, so the email's default (plan.pick) applies.
+  assert.match(route, /buildCareerPlanEmail\(d\.firstName, plan, undefined, undefined, undefined, bookUrl\)/, "the email reads plan.pick");
 });
 
 test("the email picks up plan.pick by default; a plan without one keeps the channel P.P.S.", () => {

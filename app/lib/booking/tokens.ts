@@ -31,6 +31,33 @@ export function verifyLinkToken(token: string, secret: string, nowMs: number): {
   }
 }
 
+// A link token's `l` is a PT app consultation id (setter links), or "lead:<uuid>"
+// for a Career Planner lead (the plan email). The format is unchanged, so the
+// setter app's fixed test vector still holds.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PLANNER_PREFIX = "lead:";
+/** The plan email link lasts two weeks: long enough to come back to, short enough to go stale. */
+export const PLAN_EMAIL_LINK_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+
+export function plannerLeadRef(leadId: string): string {
+  return `${PLANNER_PREFIX}${leadId}`;
+}
+
+export function parseLinkLead(l: string): { kind: "consultation" | "planner"; id: string } | null {
+  if (l.startsWith(PLANNER_PREFIX)) {
+    const id = l.slice(PLANNER_PREFIX.length);
+    return UUID.test(id) ? { kind: "planner", id } : null;
+  }
+  return { kind: "consultation", id: l };
+}
+
+/** The consultation a verified link books against: setter links only, never a planner lead. */
+export function consultationIdFromLink(tok: { leadId: string; callType: string } | null, callType: string): string | null {
+  if (!tok || tok.callType !== callType) return null;
+  const ref = parseLinkLead(tok.leadId);
+  return ref && ref.kind === "consultation" ? ref.id : null;
+}
+
 export function hashManageToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
