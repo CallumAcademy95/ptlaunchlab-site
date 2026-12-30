@@ -129,7 +129,7 @@ test("sendOwnerPush: success resets failure_count and stamps last_success_at", a
       calls.push(args);
     },
   });
-  assert.deepEqual(res, { sent: 1, removed: 0, failed: 0 });
+  assert.deepEqual(res, { sent: 1, removed: 0, failed: 0, subscriptions: 1 });
   assert.deepEqual(ops, [
     { op: "update", values: { last_success_at: now.toISOString(), failure_count: 0 }, col: "id", val: "a" },
   ]);
@@ -150,7 +150,7 @@ test("sendOwnerPush: 410 and 404 delete the row", async () => {
       throw Object.assign(new Error("x"), { statusCode: sub.endpoint.endsWith("gone") ? 410 : 404 });
     },
   });
-  assert.deepEqual(res, { sent: 0, removed: 2, failed: 0 });
+  assert.deepEqual(res, { sent: 0, removed: 2, failed: 0, subscriptions: 2 });
   assert.deepEqual(
     ops.map((o) => [o.op, o.val]).sort(),
     [["delete", "gone"], ["delete", "missing"]]
@@ -165,7 +165,7 @@ test("sendOwnerPush: 500 increments failure_count", async () => {
       throw Object.assign(new Error("boom"), { statusCode: 500 });
     },
   });
-  assert.deepEqual(res, { sent: 0, removed: 0, failed: 2 });
+  assert.deepEqual(res, { sent: 0, removed: 0, failed: 2, subscriptions: 2 });
   const byId = Object.fromEntries(ops.map((o) => [o.val, o]));
   assert.deepEqual(byId.a.values, { failure_count: 3 });
   assert.deepEqual(byId.b.values, { failure_count: 1 });
@@ -180,7 +180,7 @@ test("sendOwnerPush: missing VAPID env is a no-op", async () => {
       sends++;
     },
   });
-  assert.deepEqual(res, { sent: 0, removed: 0, failed: 0 });
+  assert.deepEqual(res, { sent: 0, removed: 0, failed: 0, subscriptions: 0, disabled: true });
   assert.equal(sends, 0);
   assert.equal(ops.length, 0);
 });
@@ -197,7 +197,7 @@ test("sendOwnerPush: never throws, even when the db and sender both blow up", as
       throw new Error("sync throw");
     },
   });
-  assert.deepEqual(res, { sent: 0, removed: 0, failed: 0, error: "Push send failed unexpectedly." });
+  assert.deepEqual(res, { sent: 0, removed: 0, failed: 0, subscriptions: 0, error: "Push send failed unexpectedly." });
 
   const { db } = fakeDb([row("a")]);
   const res2 = await sendOwnerPush(db, PAYLOAD, {
@@ -206,7 +206,7 @@ test("sendOwnerPush: never throws, even when the db and sender both blow up", as
       throw new Error("sync throw, no status");
     },
   });
-  assert.deepEqual(res2, { sent: 0, removed: 0, failed: 1 });
+  assert.deepEqual(res2, { sent: 0, removed: 0, failed: 1, subscriptions: 1 });
 });
 
 // ── service worker: notification tap URL guard ──────────────────────────────
@@ -239,7 +239,7 @@ test("sendOwnerPush: 403 prunes only once failure_count has reached 5", async ()
       throw Object.assign(new Error("forbidden"), { statusCode: 403 });
     },
   });
-  assert.deepEqual(res, { sent: 0, removed: 1, failed: 1 });
+  assert.deepEqual(res, { sent: 0, removed: 1, failed: 1, subscriptions: 2 });
   const byId = Object.fromEntries(ops.map((o) => [o.val, o]));
   assert.equal(byId.old.op, "delete");
   assert.equal(byId.new.op, "update");

@@ -25,7 +25,7 @@ test("push payloads keep the processLead format", () => {
   assert.deepEqual(notSavedPush(l, "ev-1"), { title: "NOT SAVED — lead: Jane Smith", body: "07700900123 · jane@example.com · Book a call · /", url: "/admin/site-leads", tag: "lead-unsaved-ev-1" });
   assert.deepEqual(newLeadPush(l, "id-1"), { title: "New lead: Jane Smith", body: "07700900123 · Book a call · /", url: "/admin/site-leads/id-1", tag: "lead-id-1" });
   assert.equal(pushStatus({ sent: 1 }), "ok");
-  assert.equal(pushStatus({ sent: 0 }), "failed: no device");
+  assert.equal(pushStatus({ sent: 0 }), "failed: no device subscribed");
   assert.equal(pushStatus({ sent: 0, error: "x" }), "failed: x");
 });
 

@@ -175,9 +175,15 @@ export function newLeadPush(lead: CleanLead, id: string): PushPayload {
   };
 }
 
-/** push_status value from a sendOwnerPush result. */
-export function pushStatus(r: { sent: number; error?: string }): StepStatus {
-  return r.error ? `failed: ${r.error}` : r.sent > 0 ? "ok" : "failed: no device";
+/** push_status value from a sendOwnerPush result. Every no-device case starts "failed: no device". */
+export function pushStatus(r: { sent: number; removed?: number; failed?: number; disabled?: boolean; error?: string }): StepStatus {
+  if (r.error) return `failed: ${r.error}`;
+  if (r.sent > 0) return "ok";
+  if (r.disabled) return "failed: push disabled (VAPID keys not set)";
+  const failed = r.failed ?? 0, removed = r.removed ?? 0;
+  if (failed > 0) return `failed: all ${failed + removed} devices failed`;
+  if (removed > 0) return `failed: no device (${removed} expired, removed)`;
+  return "failed: no device subscribed";
 }
 
 /** Admin badge colour for a push_status value ("ok", "skipped", "failed: <reason>"). */
@@ -202,7 +208,7 @@ export async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | { e
 export interface LeadDeps {
   insert(row: LeadRow): Promise<{ id: string } | { error: string }>;
   update(id: string, patch: Record<string, unknown>): Promise<void>;
-  push(payload: { title: string; body?: string; url?: string; tag?: string }): Promise<{ sent: number; error?: string }>;
+  push(payload: { title: string; body?: string; url?: string; tag?: string }): Promise<{ sent: number; removed?: number; failed?: number; disabled?: boolean; error?: string }>;
   setter(lead: SetterPayload): Promise<void>;
   zapier(intent: LeadIntent, lead: CleanLead & { id: string }): Promise<StepStatus>;
   mailerlite(intent: LeadIntent, lead: CleanLead & { id: string }): Promise<StepStatus>;
