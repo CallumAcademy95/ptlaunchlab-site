@@ -18,6 +18,10 @@ export type OwnerPushResult = {
   sent: number;
   removed: number;
   failed: number;
+  /** How many subscriptions were found (0 when none, or when nothing was loaded). */
+  subscriptions?: number;
+  /** True when the VAPID keys are not set, so push is switched off. */
+  disabled?: boolean;
   /** Set when the subscriptions couldn't be loaded at all (nothing was attempted). */
   error?: string;
 };
@@ -98,7 +102,7 @@ export async function sendOwnerPush(
   payload: OwnerPushPayload,
   deps: OwnerPushDeps = {}
 ): Promise<OwnerPushResult> {
-  const result: OwnerPushResult = { sent: 0, removed: 0, failed: 0 };
+  const result: OwnerPushResult = { sent: 0, removed: 0, failed: 0, subscriptions: 0 };
   const env = deps.env ?? process.env;
   const publicKey = env.VAPID_PUBLIC_KEY?.trim();
   const privateKey = env.VAPID_PRIVATE_KEY?.trim();
@@ -108,6 +112,7 @@ export async function sendOwnerPush(
       console.warn("[owner-push] VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY not set — push disabled");
       warnedMissingEnv = true;
     }
+    result.disabled = true;
     return result;
   }
 
@@ -123,6 +128,7 @@ export async function sendOwnerPush(
       result.error = "Could not load push subscriptions.";
       return result;
     }
+    result.subscriptions = subs?.length ?? 0;
     if (!subs?.length) return result;
 
     const body = JSON.stringify({
