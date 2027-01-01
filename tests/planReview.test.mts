@@ -8,7 +8,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { planReviewCopy, gateWhatNext, bookingV2Enabled, podcastPickEnabled, waStartLabel, LEGACY_GATE_WHAT_NEXT,
-  contactConsentFrom, consentRecord, intakeConsent, mailerliteAllowed, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT } from "../app/lib/planReview.ts";
+  contactConsentFrom, consentRecord, intakeConsent, mailerliteAllowed, WA_CONSENT_TEXT, EMAIL_CONSENT_TEXT,
+  singleConsentEnabled, singleContactConsent, waDeliveryIntakeConsent, SINGLE_GATE_WHAT_NEXT } from "../app/lib/planReview.ts";
 import { CONSENT_TEXT } from "../app/lib/careerPlannerV2.ts";
 import { podcastPick, PICK_EPISODES } from "../app/lib/plannerPodcastPick.ts";
 import {
@@ -212,16 +213,24 @@ test("consent v2: the two boxes are separate channels; the old bundled wording i
   assert.equal(CONSENT_TEXT, "OK for PT Launch Lab to email, WhatsApp, text or call me about my plan and the course. I can unsubscribe or reply STOP any time.");
 });
 
-test("wiring: v2 gate has two optional unticked boxes and never blocks the plan on a tick", () => {
+test("wiring: separate mode has two optional unticked boxes; otherwise the one box is required", () => {
   const cp = src("app/career-planner/CareerPlanner.tsx");
   assert.match(cp, /id="cp-consent-wa"/);
   assert.match(cp, /id="cp-consent-email"/);
-  assert.match(cp, /if \(!bookingV2 && !lead\.consent\)/, "the required tick only applies with the flag off");
-  assert.match(cp, /contact: \{ whatsapp: lead\.wa, email: lead\.emailOk \}/);
+  assert.match(cp, /const separateBoxes = bookingV2 && !singleConsent;/);
+  assert.match(cp, /if \(!separateBoxes && !lead\.consent\)/, "the required tick applies unless the two boxes are shown");
+  assert.match(cp, /separateBoxes \? \{ contact: \{ whatsapp: lead\.wa, email: lead\.emailOk \} \} : \{ consent: lead\.consent \}/);
+  assert.match(cp, /\{separateBoxes \? \(\n\s*<fieldset/, "the two boxes render only in separate mode");
+  assert.match(src("app/career-planner/page.tsx"), /singleConsent=\{singleConsentEnabled\(\)\}/);
   const v = src("app/lib/security/validate.ts");
   assert.match(v, /consent: z\.literal\(true\)/, "flag-off schema still requires the tick");
+  assert.match(v, /if \(opts\.v2 && opts\.single && shape\.consent !== true && shape\.contact === undefined\) \{\n\s*return \{ ok: false, silent: false, status: 400, error: "Please tick the box/, "single mode requires the tick server-side");
+  assert.match(v, /if \(shape\.consent === true\) return \{ consentAt: nowIso, contact: singleContactConsent\(nowIso\) \};/, "the bundled box records yes to both, in either mode");
+  assert.match(v, /const contact = contactConsentFrom\(shape\.contact, nowIso\);/, "a two-box payload keeps its own choices, in either mode (page open across a deploy)");
+  const fn = v.slice(v.indexOf("export function validateCareerPlannerV2"));
+  assert.ok(fn.indexOf("shape.consent !== true") < fn.indexOf("const secCheck = sec(raw)"), "the tick check runs before anything is accepted");
   const r = src("app/api/career-planner/route.ts");
-  assert.match(r, /validateCareerPlannerV2\(raw, \{ v2(, deliveryChoice: waB)? \}\)/);
+  assert.match(r, /validateCareerPlannerV2\(raw, \{ v2, deliveryChoice: waB, single: singleConsentEnabled\(\) \}\)/);
   assert.match(r, /intakeConsent\(d\.contact\)/);
   assert.match(r, /mailerliteAllowed\(d\.contact\)/);
 });
@@ -230,4 +239,39 @@ test("PlanReview: the WhatsApp write goes through the ordered queue, so it lands
   const s = src("app/career-planner/PlanReview.tsx");
   assert.match(s, /record\(\{ nextStep: "whatsapp", eventId \}\)/);
   assert.doesNotMatch(s, /recordNow\(\{ nextStep: "whatsapp"/);
+});
+
+test("single consent: on by default under booking v2; PLANNER_SEPARATE_CONSENT=true brings back the two boxes", () => {
+  assert.equal(singleConsentEnabled({ PLANNER_BOOKING_V2: "true" }), true);
+  assert.equal(singleConsentEnabled({ PLANNER_BOOKING_V2: "true", PLANNER_SEPARATE_CONSENT: "true" }), false);
+  assert.equal(singleConsentEnabled({ PLANNER_BOOKING_V2: "true", PLANNER_SEPARATE_CONSENT: "yes" }), true, "only the literal true switches it");
+  assert.equal(singleConsentEnabled({}), false, "flag off: the legacy form, which already has the one box");
+});
+
+test("single consent: yes to both channels, recorded against the wording the lead saw", () => {
+  const at = "2027-01-02T10:00:00.000Z";
+  const c = singleContactConsent(at);
+  assert.deepEqual(c, { whatsappAt: at, emailAt: at, single: true });
+  assert.deepEqual(consentRecord(c), { whatsapp: { text: CONSENT_TEXT, at }, email: { text: CONSENT_TEXT, at } });
+  assert.deepEqual(intakeConsent(c), { text: CONSENT_TEXT, at, channels: { whatsapp: true, email: true } }, "handed to the setter, who opens on WhatsApp");
+  assert.deepEqual(waDeliveryIntakeConsent(c, at), { text: CONSENT_TEXT, at, channels: { whatsapp: true, email: true } });
+  assert.equal(mailerliteAllowed(c), true);
+});
+
+test("separate consent is unchanged: each box keeps its own wording", () => {
+  const at = "2027-01-02T10:00:00.000Z";
+  const c = contactConsentFrom({ whatsapp: false, email: true }, at);
+  assert.equal(c.single, undefined);
+  assert.deepEqual(consentRecord(c), { whatsapp: null, email: { text: EMAIL_CONSENT_TEXT, at } });
+  assert.equal(intakeConsent(c), null);
+  assert.equal(waDeliveryIntakeConsent(c, at).channels.whatsapp, false);
+  assert.equal(consentRecord(contactConsentFrom({ whatsapp: true }, at)).whatsapp?.text, WA_CONSENT_TEXT);
+});
+
+test("single consent gate text tells the lead a WhatsApp is coming, within the copy rules", () => {
+  assert.equal(gateWhatNext(true, true), SINGLE_GATE_WHAT_NEXT);
+  assert.match(SINGLE_GATE_WHAT_NEXT, /WhatsApp you/);
+  assert.doesNotMatch(SINGLE_GATE_WHAT_NEXT, BANNED);
+  assert.doesNotMatch(SINGLE_GATE_WHAT_NEXT, /\u2014/, "no em dashes");
+  assert.equal(gateWhatNext(true), gateWhatNext(true, false), "separate mode keeps its text");
 });

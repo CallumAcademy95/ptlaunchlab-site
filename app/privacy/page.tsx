@@ -156,7 +156,7 @@ export default function PrivacyPage() {
           content: (
             <>
               {p("If you submit an enquiry or quiz form on our website, we may contact you with information about our courses. You can opt out at any time by replying to any email with 'unsubscribe' or contacting us directly.")}
-              {p("If you give us your mobile number when you ask us to call you, request the prospectus or take the quiz, we may send you a short WhatsApp message to introduce ourselves and answer your questions. Reply STOP at any time and we won't message you on WhatsApp again.")}
+              {p("If you give us your mobile number when you ask us to call you, request the prospectus, take the quiz or use the Career Planner, we may send you a short WhatsApp message to introduce ourselves and answer your questions. Reply STOP at any time and we won't message you on WhatsApp again.")}
               {p("We will not add you to any marketing list without a legitimate basis for doing so. Enrolled learners may receive course-related communications as part of their contract with us.")}
             </>
           ),

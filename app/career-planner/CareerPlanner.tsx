@@ -43,14 +43,18 @@ function readTouch(key: string): Record<string, string> | null {
   }
 }
 
-export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false, waDelivery = false, waTemplateReady = false }: {
+export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYear = false, bookingV2 = false, singleConsent = false, waDelivery = false, waTemplateReady = false }: {
   headline?: string; newYear?: boolean; bookingV2?: boolean;
+  /** Booking v2 with the one required consent box instead of the two optional ones. */
+  singleConsent?: boolean;
   /** WhatsApp delivery route A (the result-page button). Needs bookingV2. */
   waDelivery?: boolean;
   /** Route B (the gate's delivery choice): only once the utility template is approved. */
   waTemplateReady?: boolean;
 }) {
   const deliveryChoice = bookingV2 && waDelivery && waTemplateReady;
+  // The two optional per-channel boxes (PLANNER_SEPARATE_CONSENT); otherwise the one required box.
+  const separateBoxes = bookingV2 && !singleConsent;
   const [phase, setPhase] = useState<"intro" | "steps" | "gate" | "results" | "review">("intro");
   const [idx, setIdx] = useState(0);
   const [draft, setDraft] = useState<Draft>({ blockerNote: null });
@@ -89,7 +93,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
     if (submitting) return;
     setError(null);
     if (!lead.firstName.trim() || !lead.email.trim() || !lead.phone.trim()) { setError("Please fill in your first name, email and mobile."); return; }
-    if (!bookingV2 && !lead.consent) { setError("Please tick the box so we can contact you about your plan."); return; }
+    if (!separateBoxes && !lead.consent) { setError("Please tick the box so we can contact you about your plan."); return; }
     if (deliveryChoice && !delivery) { setError("Please choose where we should send your plan."); return; }
     setSubmitting(true);
     if (!eventIdRef.current) {
@@ -103,7 +107,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
         body: JSON.stringify({
           firstName: lead.firstName.trim(), surname: lead.surname.trim(), email: lead.email.trim().toLowerCase(),
           phone: lead.phone.trim(), event_id: eventId,
-          ...(bookingV2 ? { contact: { whatsapp: lead.wa, email: lead.emailOk } } : { consent: lead.consent }),
+          ...(separateBoxes ? { contact: { whatsapp: lead.wa, email: lead.emailOk } } : { consent: lead.consent }),
           ...(deliveryChoice && delivery ? { delivery } : {}),
           utm: last ? { source: last.utm_source, medium: last.utm_medium, campaign: last.utm_campaign, content: last.utm_content } : null,
           answers: { ...draft, blockerNote: draft.blocker === "other" ? (draft.blockerNote ?? null) : null, anythingElse: draft.anythingElse?.trim() || null },
@@ -226,7 +230,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
                   </label>
                 </fieldset>
               )}
-              {bookingV2 ? (
+              {separateBoxes ? (
                 <fieldset className="grid gap-2.5 mt-1">
                   <legend className="text-soft text-sm mb-1">{PLAN_EMAIL_NOTE} <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy policy</a></legend>
                   <label className="flex gap-3 items-start text-sm text-soft" htmlFor="cp-consent-wa">
@@ -249,7 +253,7 @@ export default function CareerPlanner({ headline = DEFAULT_INTRO_HEADLINE, newYe
                 <button type="button" onClick={back} className={`px-6 py-3.5 rounded-full border border-white/15 text-soft font-semibold text-sm hover:border-white/30 transition-all ${FOCUS}`}>← Back</button>
                 <button type="submit" disabled={submitting} className={`flex-1 py-3.5 rounded-full bg-gold text-deep font-bold text-base hover:brightness-110 transition-all disabled:opacity-60 ${FOCUS}`}>{submitting ? "Building your plan…" : "Show my plan →"}</button>
               </div>
-              <p id="cp-what-next" className="text-soft text-sm text-center mt-1">{gateWhatNext(bookingV2)}</p>
+              <p id="cp-what-next" className="text-soft text-sm text-center mt-1">{gateWhatNext(bookingV2, singleConsent)}</p>
             </form>
           )}
           {phase === "results" && plan && (

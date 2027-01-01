@@ -3,7 +3,7 @@
 // "PT Plan Review with Callum" copy on the result page, the gate line, and the
 // flags. Pure and client-safe (no node:crypto, no "@/" imports) so node --test
 // and the browser can both load it. Fixed strings only: nothing the lead typed.
-import { TIMEFRAME_PHRASE, type Band, type Blocker, type CareerPlanV2, type Goal, type Hours, type Job, type PlannerAnswers } from "./careerPlannerV2.ts";
+import { TIMEFRAME_PHRASE, CONSENT_TEXT, type Band, type Blocker, type CareerPlanV2, type Goal, type Hours, type Job, type PlannerAnswers } from "./careerPlannerV2.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -24,8 +24,12 @@ export const LEGACY_GATE_WHAT_NEXT =
 const V2_GATE_WHAT_NEXT =
   "What happens next: you'll see your plan straight away and we'll email you a copy. If you'd like to talk it through, you can pick a time with Callum on the next screen.";
 
-export function gateWhatNext(v2: boolean): string {
-  return v2 ? V2_GATE_WHAT_NEXT : LEGACY_GATE_WHAT_NEXT;
+export const SINGLE_GATE_WHAT_NEXT =
+  "What happens next: you'll see your plan straight away and we'll email you a copy. Someone from our team will WhatsApp you to talk it through, and you can pick a time with Callum on the next screen.";
+
+/** single: the one required box (the lead is told a WhatsApp is coming, as they agreed to). */
+export function gateWhatNext(v2: boolean, single = false): string {
+  return !v2 ? LEGACY_GATE_WHAT_NEXT : single ? SINGLE_GATE_WHAT_NEXT : V2_GATE_WHAT_NEXT;
 }
 
 const JOB_AROUND: Record<Job, string> = {
@@ -113,7 +117,29 @@ export const WA_CONSENT_TEXT = "OK for PT Launch Lab to WhatsApp or text me abou
 export const EMAIL_CONSENT_TEXT = "OK for PT Launch Lab to email me about becoming a PT and the course. I can unsubscribe any time.";
 export const PLAN_EMAIL_NOTE = "We'll email you a copy of your plan either way. Both boxes are optional.";
 
-export type ContactConsent = { whatsappAt: string | null; emailAt: string | null };
+/**
+ * `single`: the lead ticked the one required CONSENT_TEXT box (email, WhatsApp,
+ * text or call), so both channels are a yes given to that wording.
+ */
+export type ContactConsent = { whatsappAt: string | null; emailAt: string | null; single?: boolean };
+
+/**
+ * Single consent (the default under booking v2, as it was before 30 Dec 2026): one
+ * required box covering every channel, so every lead can be messaged on WhatsApp.
+ * PLANNER_SEPARATE_CONSENT=true brings back the two optional per-channel boxes.
+ */
+export function singleConsentEnabled(env: Env = process.env): boolean {
+  return bookingV2Enabled(env) && env.PLANNER_SEPARATE_CONSENT !== "true";
+}
+
+/** The single box was ticked (the server only gets here when it was): yes to both. */
+export function singleContactConsent(nowIso: string): ContactConsent {
+  return { whatsappAt: nowIso, emailAt: nowIso, single: true };
+}
+
+// The exact wording each yes was given to.
+const waText = (c: ContactConsent) => (c.single ? CONSENT_TEXT : WA_CONSENT_TEXT);
+const emailText = (c: ContactConsent) => (c.single ? CONSENT_TEXT : EMAIL_CONSENT_TEXT);
 
 /** Only a literal true counts as a yes; anything else (missing, "true", 1) is no. */
 export function contactConsentFrom(raw: unknown, nowIso: string): ContactConsent {
@@ -124,8 +150,8 @@ export function contactConsentFrom(raw: unknown, nowIso: string): ContactConsent
 /** What is saved on the lead (leads.extra.contactConsent): the exact wording each yes was given to. */
 export function consentRecord(c: ContactConsent) {
   return {
-    whatsapp: c.whatsappAt ? { text: WA_CONSENT_TEXT, at: c.whatsappAt } : null,
-    email: c.emailAt ? { text: EMAIL_CONSENT_TEXT, at: c.emailAt } : null,
+    whatsapp: c.whatsappAt ? { text: waText(c), at: c.whatsappAt } : null,
+    email: c.emailAt ? { text: emailText(c), at: c.emailAt } : null,
   };
 }
 
@@ -136,7 +162,7 @@ export function consentRecord(c: ContactConsent) {
  */
 export function intakeConsent(c: ContactConsent): { text: string; at: string; channels: { whatsapp: true; email: boolean } } | null {
   if (!c.whatsappAt) return null;
-  return { text: WA_CONSENT_TEXT, at: c.whatsappAt, channels: { whatsapp: true, email: !!c.emailAt } };
+  return { text: waText(c), at: c.whatsappAt, channels: { whatsapp: true, email: !!c.emailAt } };
 }
 
 /** MailerLite runs the email nurture, so only an email yes goes there. */
@@ -187,8 +213,8 @@ export function planSummary(plan: Pick<CareerPlanV2, "timeline">, hours: Hours):
  * except route B's single requested delivery when `delivery` is "whatsapp".
  */
 export function waDeliveryIntakeConsent(c: ContactConsent, nowIso: string): { text: string; at: string; channels: { whatsapp: boolean; email: boolean } } {
-  if (c.whatsappAt) return { text: WA_CONSENT_TEXT, at: c.whatsappAt, channels: { whatsapp: true, email: !!c.emailAt } };
-  if (c.emailAt) return { text: EMAIL_CONSENT_TEXT, at: c.emailAt, channels: { whatsapp: false, email: true } };
+  if (c.whatsappAt) return { text: waText(c), at: c.whatsappAt, channels: { whatsapp: true, email: !!c.emailAt } };
+  if (c.emailAt) return { text: emailText(c), at: c.emailAt, channels: { whatsapp: false, email: true } };
   return { text: NO_MARKETING_TEXT, at: nowIso, channels: { whatsapp: false, email: false } };
 }
 

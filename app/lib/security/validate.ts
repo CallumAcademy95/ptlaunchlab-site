@@ -20,7 +20,7 @@ import {
   WHY_VALUES, JOB_VALUES, GOAL_VALUES, TIMEFRAME_VALUES, BLOCKER_VALUES, HOURS_VALUES,
   TRAINING_VALUES, PAYMENT_VALUES, REGIONS, isUkMobileE164, cleanAnythingElse, type PlannerAnswers,
 } from "../careerPlannerV2";
-import { contactConsentFrom, type ContactConsent } from "../planReview";
+import { contactConsentFrom, singleContactConsent, type ContactConsent } from "../planReview";
 import { hasReachableContact, isSelfReferral } from "./referralRules";
 
 const secSchema = z.object({
@@ -428,7 +428,7 @@ const careerPlannerSchemaWaB = careerPlannerSchemaV2.extend({
   delivery: z.enum(["whatsapp", "email"]),
 });
 
-export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean; deliveryChoice?: boolean } = {}): ValidationResult<CareerPlannerV2Clean> {
+export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean; deliveryChoice?: boolean; single?: boolean } = {}): ValidationResult<CareerPlannerV2Clean> {
   const schema = opts.v2 ? (opts.deliveryChoice ? careerPlannerSchemaWaB : careerPlannerSchemaV2) : careerPlannerSchema;
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
@@ -440,6 +440,15 @@ export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean; deli
     return { ok: false, silent: false, status: 400,
       error: consentMissing ? "Please tick the box so we can contact you about your plan." : "Please answer every question and fill in your details.",
       signals: ["schema-fail"] };
+  }
+  // Booking v2 consent: the payload's shape says which form the lead saw, so a page
+  // left open across a deploy or a PLANNER_SEPARATE_CONSENT flip still submits and is
+  // recorded against the wording it showed. consent: true = the one bundled box;
+  // contact = the two per-channel boxes. Single mode (opts.single) only adds that one
+  // of the two must be there: the one box is required.
+  const shape = parsed.data as { consent?: boolean; contact?: unknown };
+  if (opts.v2 && opts.single && shape.consent !== true && shape.contact === undefined) {
+    return { ok: false, silent: false, status: 400, error: "Please tick the box so we can contact you about your plan.", signals: ["schema-fail"] };
   }
   const secCheck = sec(raw);
   if (!secCheck.ok) return { ok: false, silent: true, status: 400, error: "ok", signals: [`sec:${secCheck.reason}`] };
@@ -466,7 +475,8 @@ export function validateCareerPlannerV2(raw: unknown, opts: { v2?: boolean; deli
       ...(() => {
         const nowIso = new Date().toISOString();
         if (!opts.v2) return { consentAt: nowIso, contact: null };
-        const contact = contactConsentFrom((parsed.data as { contact?: unknown }).contact, nowIso);
+        if (shape.consent === true) return { consentAt: nowIso, contact: singleContactConsent(nowIso) };
+        const contact = contactConsentFrom(shape.contact, nowIso);
         return { consentAt: contact.whatsappAt ?? contact.emailAt, contact };
       })(),
       delivery: opts.v2 && opts.deliveryChoice ? ((parsed.data as { delivery?: "whatsapp" | "email" }).delivery ?? null) : null,
