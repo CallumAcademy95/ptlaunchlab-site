@@ -44,9 +44,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         hint: "Every lead and conversation, and who's in charge of it",
         // The old Leads and Site leads screens now live inside the CRM.
         alsoActiveOn: ["/admin/leads", "/admin/site-leads"],
-        excludeOn: ["/admin/crm/calls", "/admin/crm/week", "/admin/crm/wins"],
+        excludeOn: ["/admin/crm/calls", "/admin/crm/ring-list", "/admin/crm/week", "/admin/crm/wins"],
       },
       { href: "/admin/crm/calls", label: "Calls", icon: "phone", hint: "Booked calls, your hours, and who you're ringing next" },
+      { href: "/admin/crm/ring-list", label: "Ring list", icon: "phone", hint: "Recent Prime leads with no call booked, and what you may do about each" },
       { href: "/admin/crm/week", label: "Week", icon: "calendar", hint: "Your diary: today, this week, what to fit in" },
       { href: "/admin/crm/wins", label: "Wins", icon: "trophy", hint: "What worked for each buyer, and the ad numbers" },
       { href: "/admin/social", label: "Social calendar", icon: "calendar", hint: "Reels and carousels going out, and days of content left" },
