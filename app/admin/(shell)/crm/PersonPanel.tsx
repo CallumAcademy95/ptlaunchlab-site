@@ -45,6 +45,7 @@ import { MessageMedia } from "./MessageMedia";
 import { loadWinsForEmail } from "@/app/lib/wins/data";
 import { formatGbp } from "@/app/lib/coursePlan";
 import { WinEditor } from "./wins/WinsClient";
+import { mailerliteLine, setterWillNotStart, type Tone } from "@/app/lib/outsideEmails";
 
 // One person: who they are, who is in charge of the conversation, what was
 // said, and what we know about them.
@@ -69,6 +70,7 @@ function requestTime(): number {
 }
 
 const BAND_TONE: Record<string, BadgeTone> = { prime: "green", strong: "blue", nurture: "neutral" };
+const EMAIL_TONE: Record<Tone, BadgeTone> = { neutral: "neutral", green: "green", amber: "amber", red: "red" };
 
 const AUTHOR_SKIN: Record<Author, string> = {
   lead: "border-slate-200 bg-white",
@@ -150,7 +152,7 @@ export async function PersonPanel({ id }: { id: string }) {
     );
   }
 
-  const { person: p, consultation, siteLead, messages, identities, whatsappIdentityTimes, messageTotal, activities, activityTotal, signed, problems } = detail;
+  const { person: p, consultation, siteLead, messages, identities, whatsappIdentityTimes, messageTotal, activities, activityTotal, signed, outsideEmails, mailerlite, problems } = detail;
   const profile = consultation?.ai_profile;
   const planner = plannerRows(profile);
   const threadId = latestThreadId(messages);
@@ -165,6 +167,15 @@ export async function PersonPanel({ id }: { id: string }) {
   const modeChangedAt = str(consultation?.mode_changed_at);
   const modeChangedBy = str(consultation?.mode_changed_by);
   const mode: CrmMode | null = modeOf(p.setter_status);
+  // The setter opens on WhatsApp only: without a WhatsApp yes it waits for them to write.
+  const setterWaits = setterWillNotStart({
+    kind: p.kind,
+    mode,
+    identities: identities.map((i) => ({ channel: i.channel, consent_state: i.consent_state })),
+    // last_outbound_at covers messages older than the loaded window.
+    outbound: messages.filter((m) => m.direction === "outbound").length + (p.last_outbound_at ? 1 : 0),
+  });
+  const mlLine = mailerliteLine(mailerlite);
   const intentLabel = (i: string | null) => (i ? ((INTENT_LABEL as Record<string, string>)[i] ?? i) : "—");
 
   const requestOverdue = callRequest ? callRequestOverdue(callRequest, now) : false;
@@ -258,6 +269,12 @@ export async function PersonPanel({ id }: { id: string }) {
           </p>
         )}
         {p.dnc_reason && mode === "dnc" && <p className="text-sm text-rose-800">Do not contact: {p.dnc_reason}</p>}
+        {setterWaits && (
+          <p className="text-sm text-amber-800">
+            The setter will not start this conversation: it opens on WhatsApp only, and there is no WhatsApp yes. It
+            replies if they write back.
+          </p>
+        )}
         {pausedReason &&
           (isManualTakeover(pausedReason) ? (
             mode === "human" && <p className="text-sm text-slate-600">You took over. The setter stays silent until you hand back.</p>
@@ -346,6 +363,32 @@ export async function PersonPanel({ id }: { id: string }) {
               templateAtRender={willUseTemplate("whatsapp", waLast.at, now)}
             />
           )}
+        </Card>
+      )}
+
+      {/* Emails outside the setter: the site's plan email and the MailerLite nurture */}
+      {(outsideEmails.length > 0 || mlLine) && (
+        <Card className="p-4">
+          <SectionTitle hint="Sent by the site and MailerLite. These are not in the conversation above.">
+            Other emails
+          </SectionTitle>
+          <ul className="mt-3 space-y-2">
+            {outsideEmails.map((e) => (
+              <li key={e.leadId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium text-slate-800">{e.what}</span>{" "}
+                  <span className="text-xs text-slate-400">{stamp(e.at)}</span>
+                </span>
+                <Badge tone={EMAIL_TONE[e.status.tone]}>{e.status.label}</Badge>
+              </li>
+            ))}
+            {mlLine && (
+              <li className="rounded-xl border border-slate-200 p-3 text-sm">
+                <span className="font-medium text-slate-800">MailerLite nurture</span>{" "}
+                <span className="text-slate-600">{mlLine}</span>
+              </li>
+            )}
+          </ul>
         </Card>
       )}
 

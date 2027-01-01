@@ -2,6 +2,8 @@ import "server-only";
 import { getSupabaseAdmin } from "@/app/lib/supabase-admin";
 import { parseMedia, signablePaths, LEAD_MEDIA_BUCKET } from "@/app/lib/message-media";
 import type { CallType } from "@/app/lib/booking/callTypes";
+import { outsideEmailItems, type OutsideEmailItem, type MailerLiteState } from "@/app/lib/outsideEmails";
+import { loadSiteLeadEmails, loadResendEvents, loadMailerLite } from "@/app/lib/outsideEmailsLoad";
 import { normalisePerson, isUuid, incompleteNote, type CrmPerson, type ReplyIdentity, type CallRequest } from "./crm";
 
 // Reads for the CRM. Service role, server only.
@@ -174,6 +176,10 @@ export interface PersonDetail {
   activityTotal: number;
   /** Image URLs signed for this page, by storage path. */
   signed: Map<string, string>;
+  /** Emails from outside the setter: the site's plan email(s), newest first. */
+  outsideEmails: OutsideEmailItem[];
+  /** The MailerLite nurture for this email address. */
+  mailerlite: MailerLiteState;
   problems: string[];
 }
 
@@ -299,7 +305,18 @@ export async function loadPersonDetail(id: string): Promise<PersonDetail | { pro
       activityTotal = Math.max(ar.count ?? 0, activities.length);
     }
 
-    return { person, consultation, siteLead, messages, identities, whatsappIdentityTimes, messageTotal, activities, activityTotal, signed, problems };
+    // Emails that never pass through lead_messages (app/lib/outsideEmails.ts).
+    const email = person.email ?? (typeof consultation?.email === "string" ? consultation.email : null);
+    // MailerLite runs alongside the site read and the Resend reads, so the slowest of
+    // the two paths (each capped at a few seconds) is all the drawer waits for.
+    const mailerlitePending = loadMailerLite(email);
+    const site = await loadSiteLeadEmails(client, email);
+    if (site.problem) problems.push(site.problem);
+    const okIds = site.rows.filter((r) => r.plan_email_status === "ok" && r.plan_email_id).map((r) => r.plan_email_id as string);
+    const [events, mailerlite] = await Promise.all([loadResendEvents(okIds), mailerlitePending]);
+    const outsideEmails = outsideEmailItems(site.rows, events);
+
+    return { person, consultation, siteLead, messages, identities, whatsappIdentityTimes, messageTotal, activities, activityTotal, signed, outsideEmails, mailerlite, problems };
   } catch (e) {
     return { problem: e instanceof Error ? e.message : "Could not read this person." };
   }

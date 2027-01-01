@@ -4,6 +4,7 @@ import { validateCareerPlannerV2 } from "@/app/lib/security/validate";
 import { logSec } from "@/app/lib/security/log";
 import { sendCapiEvent, extractRequestUserData, deterministicEventId } from "@/app/lib/metaCapi";
 import { buildCareerPlanEmail } from "@/app/lib/careerPlannerEmail";
+import { planEmailRecord, type PlanEmailRecord } from "@/app/lib/outsideEmails";
 import { computeCareerPlanV2, BAND_SCORE, CONSENT_TEXT } from "@/app/lib/careerPlannerV2";
 import { notifyPlannerIntake } from "@/app/lib/setter-intake";
 import { mlAddSubscriber } from "@/app/lib/mailerlite";
@@ -165,20 +166,39 @@ export async function POST(request: NextRequest) {
       // Everything else is independent; each step logs its own failure.
       await Promise.allSettled([
         (async () => {
-          if (!process.env.RESEND_API_KEY) return;
-          try {
-            const mail = buildCareerPlanEmail(d.firstName, plan);
-            const resend = new Resend(process.env.RESEND_API_KEY);
-            await resend.emails.send({
-              from: "Callum @ PT Launch Lab <callum@ptlaunchlab.co.uk>",
-              replyTo: "callum@ptlaunchlab.co.uk",
-              to: d.email,
-              subject: mail.subject,
-              html: mail.html,
-              text: mail.text,
-            });
-          } catch (err) {
-            console.error("[career-planner] level:lead-lost — plan email failed:", d.email, err);
+          // The result is recorded on the leads row so the CRM can show this email
+          // (it never reaches lead_messages). Resend returns { data, error } rather
+          // than throwing, so an API error used to pass silently.
+          let rec: PlanEmailRecord;
+          if (!process.env.RESEND_API_KEY) {
+            rec = { status: "skipped: no RESEND_API_KEY", id: null, at: new Date().toISOString() };
+          } else {
+            try {
+              const mail = buildCareerPlanEmail(d.firstName, plan);
+              const resend = new Resend(process.env.RESEND_API_KEY);
+              const result = await resend.emails.send({
+                from: "Callum @ PT Launch Lab <callum@ptlaunchlab.co.uk>",
+                replyTo: "callum@ptlaunchlab.co.uk",
+                to: d.email,
+                subject: mail.subject,
+                html: mail.html,
+                text: mail.text,
+              });
+              rec = planEmailRecord(result, undefined, new Date().toISOString());
+            } catch (err) {
+              rec = planEmailRecord(null, err, new Date().toISOString());
+            }
+            if (rec.status !== "ok") console.error("[career-planner] level:lead-lost — plan email failed:", d.email, rec.status);
+          }
+          if (leadId && db) {
+            try {
+              const { error } = await db.from("leads")
+                .update({ plan_email_status: rec.status, plan_email_id: rec.id, plan_email_at: rec.at })
+                .eq("id", leadId);
+              if (error) console.error("[career-planner] plan_email_status write failed", error.message);
+            } catch (err) {
+              console.error("[career-planner] plan_email_status write failed", err);
+            }
           }
         })(),
         (async () => {
