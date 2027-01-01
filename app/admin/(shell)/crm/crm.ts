@@ -680,7 +680,7 @@ export function viewIdOf(id: unknown): string | null {
  * meta.via values for fixed WhatsApp templates: words nobody wrote for this
  * person. (reengage_nudge and intake are model-written, so they are the AI.)
  */
-export const TEMPLATE_VIAS = ["planner_template", "planner_nudge"] as const;
+export const TEMPLATE_VIAS = ["planner_template", "planner_nudge", "planner_email_opener"] as const;
 
 export type Author = "lead" | "ai" | "template" | "human";
 

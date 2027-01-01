@@ -271,8 +271,8 @@ export async function PersonPanel({ id }: { id: string }) {
         {p.dnc_reason && mode === "dnc" && <p className="text-sm text-rose-800">Do not contact: {p.dnc_reason}</p>}
         {setterWaits && (
           <p className="text-sm text-amber-800">
-            The setter will not start this conversation: it opens on WhatsApp only, and there is no WhatsApp yes. It
-            replies if they write back.
+            Nothing has gone to them yet, and there is no WhatsApp yes. If they said yes to email, the setter sends
+            an email opener about 20 minutes after they submit (08:00 to 21:00). It also replies if they write back.
           </p>
         )}
         {pausedReason &&

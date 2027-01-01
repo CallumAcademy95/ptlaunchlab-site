@@ -318,7 +318,7 @@ test("message author: lead, AI setter, template, Callum", () => {
   // Callum only when ai_generated is explicitly false.
   assert.equal(messageAuthor({ direction: "outbound", ai_generated: null, meta: {} }), "ai");
   // The planner template opener and nudge are stored ai_generated=false but nobody typed them.
-  for (const via of ["planner_template", "planner_nudge"]) {
+  for (const via of ["planner_template", "planner_nudge", "planner_email_opener"]) {
     assert.equal(messageAuthor({ direction: "outbound", ai_generated: false, meta: { via } }), "template", via);
   }
   // Re-engagement nudges and the intake email are model-written: the AI.
