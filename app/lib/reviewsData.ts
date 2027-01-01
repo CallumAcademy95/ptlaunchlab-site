@@ -2,6 +2,15 @@
 // server components can read it as well as the client Reviews carousel.
 
 export const reviews = [
+  // Added 1 Jan 2027 from the Google profile (newest first), quoted verbatim
+  // and in full. Aris Kythreotis left a star rating with no text, so there is
+  // nothing to quote.
+  { name: "Helen Butler",           label: "PT Launch Lab Student",       quote: "Really glad I picked this course. I was able to learn in my own time, the course was really user friendly. And my tutor Callum was fantastic! Always there to help whenever I needed but wasn’t at all pushy or salesy like some of the other courses I’d enquired with. I would definitely recommend this course." },
+  { name: "Lizzie Woods",           label: "PT Launch Lab Student",       quote: "Amazing course provider! Offered so much support and encouragement to help me qualify as a PT. Nothing was too much trouble and offered useful feedback in order to improve. I will definitely recommend to other people looking to complete their PT course." },
+  { name: "Hamza Mujtaba",          label: "Level 3 Personal Training",  quote: "Working with Callum throughout my Level 3 Personal Training qualification was a really positive experience. His guidance helped me navigate the course effectively, understand the requirements and develop the knowledge and confidence to take the next step into the fitness industry. I particularly valued the practical advice, clear direction and support he provided at each stage, which made balancing the qualification alongside my other commitments much easier. The experience gave me a stronger understanding of what it takes to become a Personal Trainer and the foundations to start applying that knowledge in practice. I've now successfully achieved my Level 3 qualification, and Callum played an important part in helping me get there. A great mentor and a real asset to PT Labs." },
+  { name: "PATCTV",                 label: "PT Launch Lab Student",       quote: "Thanks to Callum for providing such an engaging, insightful and easy to navigate course. I would recommend to anybody wanting to gain their PT qualifications!" },
+  { name: "James Barclay",          label: "PT Launch Lab Student",       quote: "Have really managed to learn so much with pt Launch lab, have really managed to gain good experience with working with clients and dealing with issues which I likely wouldn’t have started as quickly if it wasnt for this course." },
+  { name: "Aidan Williamson",       label: "PT Launch Lab Student",       quote: "I’d highly recommend PT launch lab. The detail in the course is amazing and covers every topic. The support I was given throughout my completion has been brilliant as well" },
   // Added 14 Oct 2026 from the Google profile (newest first), quoted verbatim
   // in whole sentences. Rachel Mutters (24 May) is held back: her review praises
   // "online webinars", which the course no longer includes.
