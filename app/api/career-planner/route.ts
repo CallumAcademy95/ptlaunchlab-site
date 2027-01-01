@@ -14,7 +14,7 @@ import { newLeadPush, pushStatus, type LeadRow } from "@/app/lib/leads";
 import { insertDirect, plannerLead, plannerPushNeeded } from "@/app/lib/directLeads";
 import { signNextToken, nextTokenSecret, NEXT_TOKEN_TTL_MS } from "@/app/lib/plannerNextToken";
 import {
-  podcastPickEnabled, bookingV2Enabled, intakeConsent, mailerliteAllowed, consentRecord,
+  podcastPickEnabled, bookingV2Enabled, singleConsentEnabled, intakeConsent, mailerliteAllowed, consentRecord,
   waDeliveryEnabled, waTemplateReady, waDeliveryIntakeConsent, deliveryRecord, planSummary,
 } from "@/app/lib/planReview";
 import { newPlanRef, planRefExpiry } from "@/app/lib/planRef";
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   // (the gate's delivery choice) also needs the approved utility template.
   const waOn = waDeliveryEnabled();
   const waB = waTemplateReady();
-  const v = validateCareerPlannerV2(raw, { v2, deliveryChoice: waB });
+  const v = validateCareerPlannerV2(raw, { v2, deliveryChoice: waB, single: singleConsentEnabled() });
   if (!v.ok) {
     if (v.silent) {
       logSec({ level: "security", endpoint: ENDPOINT, outcome: "blocked-silent", signals: v.signals, ip, ua: request.headers.get("user-agent") });
